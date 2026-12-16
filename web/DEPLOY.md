@@ -1,17 +1,15 @@
-# GitHub-only 手机训练 V1.0
+# GitHub-only 手机训练 V1.1（公开仓库版）
 
-## 不部署也能打卡
-登录 GitHub，打开 https://github.com/99881/personal-fitness/issues/new?template=training-log.yml ，提交表单。记录保存在私有仓库 Issues。
+仓库现为 Public。训练计划、历史记录、Issues 和提交历史均公开；不得填写不希望公开的信息或任何密钥。
 
-## GitHub Pages 网页
-个人私有仓库 Pages 通常需要 GitHub Pro 等支持该功能的套餐。网站本身可能公开，因此只发布隔离的 gh-pages 分支，不发布 main、训练计划、历史记录或凭证。
-1. 仓库 Settings → Pages → Deploy from a branch → gh-pages / (root) → Save。
+## 免费部署
+1. [Pages 设置](https://github.com/99881/personal-fitness/settings/pages)：Source 选 Deploy from a branch，Branch 选 gh-pages，目录 /(root)，保存。
 2. 网站地址以设置页面为准，通常为 https://99881.github.io/personal-fitness/。
-3. 在 GitHub 创建仅授权 personal-fitness 仓库的 fine-grained PAT，权限为 Contents: Read-only、Issues: Read and write、Metadata: Read-only（自动），选择短期有效期。
-4. 手机网页输入 Token，连接后读取当前 Markdown 训练计划、当日组别和图片；填写实际完成量、身体反馈后提交独立 Issue。
-5. 浏览器添加到主屏幕（支持程度依浏览器而异）。
+3. 手机浏览器打开网站，直接查看当天计划，无需 Token；训练后填写实际完成量、反馈，点击提交生成草稿，在 GitHub 登录账号确认创建 Issue。较长正文可复制粘贴。
+4. 历史列表仅展示仓库所有者 99881 发布的训练打卡 Issues，旧 Markdown 档案另有入口。请使用自己的 99881 账号提交。
 
-无服务器、无数据库、无 Cloudflare。程序不持久化 Token，仅内存使用；刷新需重新输入，不要在聊天中发送 Token。只有 api.github.com 请求携带凭证。第三方图片请求可能暴露普通网络访问元数据，不携带凭证。使用前确认站点及源码可信。
+## 可选直接提交
+可使用仅授权 personal-fitness 的短期 fine-grained PAT，Issues: Read and write，Contents: Read-only，Metadata: Read-only。网页内存保存，不写入文件、URL 或浏览器持久存储，刷新即丢失。不把 Token 发给聊天或提交到仓库。默认不需要 Token。
 
-## 限制
-需要联网，未实现离线打卡或后台提醒。历史查看最近100条 Issue，原 Markdown 档案另有入口。提交成功后在本次页面禁用重复提交；新提交独立保存，不覆盖历史。未实际启用 Pages 或使用手机端真实 Token 完成端到端测试前，不应视为已上线。
+## 发布与限制
+main/web/ 是源码，gh-pages 是静态发布分支。无服务器、数据库或 Cloudflare。GitHub Pages 免费支持公开仓库。匿名 API 访问有频率限制；需要联网。当前无离线打卡、无后台提醒。网页提交草稿不表示已经保存，必须在 GitHub 完成提交。实际手机端及 Pages 启用后需验收。
