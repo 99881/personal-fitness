@@ -28,3 +28,8 @@
 
 ## 更新规则
 每次先读取现行计划，再根据实际反馈更新当日记录。计划和实际完成量分开；未经确认的信息写“未记录”。调整动作、组数、顺序或角度时记录原因，保留历史版本，不擅自新增动作。以本地日期（UTC+8）记录。
+
+## 手机训练
+- [每日训练打卡（GitHub 表单）](https://github.com/99881/personal-fitness/issues/new?template=training-log.yml)
+- [手机网页部署说明](web/DEPLOY.md)
+- [训练打卡历史](https://github.com/99881/personal-fitness/issues?q=is%3Aissue+%22训练打卡%22)

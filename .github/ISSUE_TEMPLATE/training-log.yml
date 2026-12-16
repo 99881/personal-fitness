@@ -1,0 +1,57 @@
+name: 每日训练打卡
+description: 记录真实完成量和身体反馈
+title: "[训练打卡] "
+body:
+  - type: input
+    id: date
+    attributes:
+      label: 训练日期
+      placeholder: YYYY-MM-DD
+    validations:
+      required: true
+  - type: dropdown
+    id: group
+    attributes:
+      label: 训练组别
+      options:
+        - A组 下肢
+        - B组 核心上肢
+        - C组 办公室
+        - 羽毛球
+        - 休息或其他
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际训练完成量
+      description: 填写实际次数、组数、秒数；未完成请注明。
+      placeholder: 双腿臀桥15次×2组；静蹲45秒×3组
+    validations:
+      required: true
+  - type: dropdown
+    id: knee
+    attributes:
+      label: 膝盖状态
+      options:
+        - 未记录
+        - 正常
+        - 不适
+        - 疼痛
+  - type: dropdown
+    id: ankle
+    attributes:
+      label: 脚踝状态
+      options:
+        - 未记录
+        - 正常
+        - 不适
+        - 疼痛
+  - type: textarea
+    id: feedback
+    attributes:
+      label: 肌肉疲劳、抽筋及其他反馈
+  - type: textarea
+    id: notes
+    attributes:
+      label: 备注
