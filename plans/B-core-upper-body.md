@@ -14,7 +14,7 @@
 
 ### 1. 平板支撑
 
-<img src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Plank/0.jpg" alt="动作起始" width="300" />
+<img src="../assets/exercises/plank-hold.jpg" alt="前臂平板支撑正式姿势" width="300" />
 
 ### 2. 仰卧举腿踩单车
 
