@@ -13,3 +13,9 @@
 | 8 | 单腿平衡 | 每腿60秒×2组 |
 
 原版不含平板支撑。实际执行顺序和负荷另见每日记录。
+
+## 历史动作：单腿臀桥
+
+<img src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Single_Leg_Glute_Bridge/0.jpg" alt="动作起始" width="300" /> <img src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Single_Leg_Glute_Bridge/1.jpg" alt="动作完成" width="300" />
+
+其他动作见[现行A组](../A-lower-body.md)，历史训练量以本文件为准。

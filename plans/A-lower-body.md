@@ -21,3 +21,59 @@
 
 ## 原版归档
 [A组 V1.0（2026-12-15）](archive/A-lower-body-v1.0.md)
+
+## 动作图解（按训练顺序）
+
+### 1. 双腿臀桥
+
+<img src="../assets/exercises/bridge-0.jpg" alt="动作起始" width="300" /> <img src="../assets/exercises/bridge-1.jpg" alt="动作完成" width="300" />
+
+> 脚适当靠近臀部、全脚掌着地，避免用脚跟向后扒地。
+
+### 2. 慢速深蹲
+
+<img src="../assets/exercises/squat-0.jpg" alt="动作起始" width="300" /> <img src="../assets/exercises/squat-1.jpg" alt="动作完成" width="300" />
+
+> 图片蹲深和手位供参考，以舒适无痛深度为准。
+
+### 3. 90°靠墙静蹲
+
+<img src="https://1.bp.blogspot.com/-E00F24FPQvg/XX3THCjpyRI/AAAAAAAANOg/Q7UPRFA1eQEs6QVw2jB0SbaupxAE7ZGpwCLcBGAsYHQ/s1600/wde-1024x1024.jpg" alt="90°靠墙静蹲" width="420" />
+
+[图片来源](https://bintanginspirasi.com/2019/09/olahraga-ringan-bisa-dilakukan-dirumah-dan-kapan-saja.html)
+
+> 首次先试45秒；若不适退回75°。
+
+### 4. 侧卧抬腿
+
+<img src="https://www.ksw.ch/app/uploads/2023/07/rueckenoperation-hueft-beckenkraeftigung-ksw.jpg" alt="侧卧抬腿" width="420" />
+
+[图片来源](https://www.ksw.ch/fachabteilungen/therapien-und-rehabilitation/leistungsangebot/physiotherapie/ruecken/informationen-zur-rueckenoperation/)
+
+### 5. 单腿平衡
+
+<img src="https://www.nhsfife.org/media/hrvp1l2j/single-leg-balance.jpg?width=1000" alt="单腿平衡" width="420" />
+
+[图片来源](https://www.nhsfife.org/services/all-services/patient-advice/anterior-cruciate-ligament-acl-injury-conservative-management/)
+
+### 6. 直膝单腿提踵
+
+<img src="https://www.fitness.com.hr/images/clanci/Spusteno%20stopalo%205.JPG" alt="单腿提踵" width="420" />
+
+[图片来源](https://www.fitness.com.hr/zdravlje/ozljede-bolesti/Spustena-stopala-uzrok-vjezbe.aspx)
+
+> 图中有双腿和单腿示范，执行单腿版本，平地扶墙。
+
+### 7. 屈膝提踵
+
+<img src="https://wholebodymelbourne.com/wp-content/uploads/2023/03/1C7A3390-1024x683.jpg" alt="屈膝提踵" width="420" />
+
+[图片来源](https://wholebodymelbourne.com/blog/knee-over-toe-calf-raise/)
+
+> 双膝微屈且角度固定，抬起脚跟。
+
+### 8. 靠墙抬脚尖
+
+<img src="https://s3.amazonaws.com/prod.skimble/assets/2661677/image_iphone.jpg" alt="靠墙抬脚尖" width="420" />
+
+[图片来源](https://www.skimble.com/exercises/81916-tibialis-raises-how-to-do-exercise)

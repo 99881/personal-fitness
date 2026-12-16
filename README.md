@@ -15,6 +15,8 @@
 - [8周进阶与每周安排](plans/overview.md)
 - [动作说明及安全原则](docs/training-guide.md)
 
+[动作图与来源](assets/exercises/README.md)（真人示范为主）
+
 ## 每日打卡
 | 日期 | 内容 | 状态 |
 |---|---|---|
