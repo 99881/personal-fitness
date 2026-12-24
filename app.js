@@ -173,13 +173,13 @@ async function gh(path,opt={}){if(opt.method&&opt.method!=="GET"&&!token)throw E
 const bundles=new Map();
 function bundle(archive=false){
  const file=archive===19?"plan-history19.json":archive===18?"plan-history18.json":archive?"plan-history.json":"plan-snapshot.json";
- if(!bundles.has(file))bundles.set(file,fetch("./"+file+"?v=2.0",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("计划未能加载，请刷新重试");return r.json()}).catch(e=>{bundles.delete(file);throw e}));
+ if(!bundles.has(file))bundles.set(file,fetch("./"+file+"?v=2.1",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("计划未能加载，请刷新重试");return r.json()}).catch(e=>{bundles.delete(file);throw e}));
  return bundles.get(file);
 }
 async function readPlan(p,g){
  const archive=isArchive(g),f=(await bundle(archive19(g)?19:archive18(g)?18:archive))[p];
  if(!f)throw Error("未找到计划");
- return {...f,source:archive?"历史记录计划":"V2.0"};
+ return {...f,source:archive?"历史记录计划":"V2.1"};
 }
 async function readText(p){const f=await gh("/contents/"+p.split("/").map(encodeURIComponent).join("/")+"?ref=main");return {text:decode(f.content),sha:f.sha}}
 function category(e){return make("p",e.role+" · "+e.muscle,"category"+(e.role==="独立核心"?" core":""))}
@@ -201,7 +201,12 @@ function image(u,host,epoch,valid=()=>epoch===run,name="动作"){if(!valid())ret
 function draw(){const epoch=run;rows=[];$("exercises").replaceChildren();warmup($("exercises"),plan.group,()=>epoch===run);for(const e of plan.exercises){const card=make("section",null,"card");card.classList.add("exercise");card.append(make("h3",e.name));if(e.role)card.append(make("p",e.muscle,"muscle"));card.append(make("div",e.target,"target"));
 if(plan.group==="D5"&&e.name==="史密斯罗马尼亚硬拉")card.append(make("p","首次须现场教练确认限位和动作；否则改腿举、腿弯举各1组，替代写备注，不叠加。","notice"));
 if(plan.group==="D2"&&e.name==="腿伸展")card.append(make("p","连续两次腿训及次晨无不适才加入；否则跳过。","notice"));
-const demo=make("details",null,"demo");demo.append(make("summary","动作示范与要点"),make("p",e.tip));if(e.images.length){const h=make("div",null,"images");e.images.forEach(u=>image(u,h,epoch,undefined,e.name));demo.append(h)}card.append(demo);const t=make("div",null,"timers");if(e.unit==="秒")timer(t,e.low,"动作计时");if(e.rest!=="0秒")timer(t,Number(e.rest?.match(/\d+/)?.[0]||60),"组间休息");if(t.children.length)card.append(t);const sets=[];for(const side of e.bilateral?["左","右"]:[""]){for(let i=1;i<=e.sets;i++){const s={side,index:i,actual:null,weightKg:null,done:false};sets.push(s);const r=make("div",null,"setrow"),n=make("input"),c=make("input");n.type="number";n.min="1";n.max="3600";n.inputMode="numeric";n.placeholder=String(e.low);n.setAttribute("aria-label",e.name+side+"第"+i+"组实际完成量");c.type="checkbox";c.setAttribute("aria-label",e.name+side+"第"+i+"组已完成");n.oninput=()=>{dirty=true;s.actual=n.value===""?null:Number(n.value);if(!Number.isInteger(s.actual)||s.actual<1||s.actual>3600){c.checked=false;s.done=false}progress()};const warning=make("small","");warning.setAttribute("role","alert");
+const demo=make("details",null,"demo"),demoLabel=make("summary","动作示范图与要点");
+const current=weekGroups.includes(plan.group);
+demo.open=current;
+const updateDemoLabel=()=>demoLabel.textContent=demo.open?"动作示范图与要点（可收起）":"展开动作示范图与要点";
+updateDemoLabel();demo.ontoggle=updateDemoLabel;
+demo.append(demoLabel,make("p",e.tip));if(e.images.length){const h=make("div",null,"images");e.images.forEach(u=>image(u,h,epoch,undefined,e.name));if(current)h.querySelectorAll("img").forEach(im=>im.loading="eager");demo.append(h)}card.append(demo);const t=make("div",null,"timers");if(e.unit==="秒")timer(t,e.low,"动作计时");if(e.rest!=="0秒")timer(t,Number(e.rest?.match(/\d+/)?.[0]||60),"组间休息");if(t.children.length)card.append(t);const sets=[];for(const side of e.bilateral?["左","右"]:[""]){for(let i=1;i<=e.sets;i++){const s={side,index:i,actual:null,weightKg:null,done:false};sets.push(s);const r=make("div",null,"setrow"),n=make("input"),c=make("input");n.type="number";n.min="1";n.max="3600";n.inputMode="numeric";n.placeholder=String(e.low);n.setAttribute("aria-label",e.name+side+"第"+i+"组实际完成量");c.type="checkbox";c.setAttribute("aria-label",e.name+side+"第"+i+"组已完成");n.oninput=()=>{dirty=true;s.actual=n.value===""?null:Number(n.value);if(!Number.isInteger(s.actual)||s.actual<1||s.actual>3600){c.checked=false;s.done=false}progress()};const warning=make("small","");warning.setAttribute("role","alert");
 c.onchange=()=>{dirty=true;warning.textContent="";
 if(c.checked&&n.value===""&&!n.validity.badInput){n.value=String(e.low);n.oninput()}
 if(c.checked&&(!Number.isInteger(s.actual)||s.actual<1||s.actual>3600||(e.weighted&&(s.badWeight||(s.weightKg!==null&&(!Number.isFinite(s.weightKg)||s.weightKg<0||s.weightKg>1000)))))){c.checked=false;warning.textContent=e.weighted?"未勾选，请检查本组重量（0–1000 kg）和实际量（1–3600 整数）":"未勾选，请输入 1–3600 的整数"}s.done=c.checked;progress()};r.append(make("span",side+" 第"+i+"组"));if(e.weighted){r.classList.add("weighted");const w=make("input");w.type="number";w.min="0";w.max="1000";w.step="any";w.inputMode="decimal";w.placeholder="选填";w.setAttribute("aria-label",e.name+side+"第"+i+"组重量kg");w.oninput=()=>{dirty=true;s.weightKg=w.value===""?null:Number(w.value);s.badWeight=w.validity.badInput;if(s.badWeight||(s.weightKg!==null&&(!Number.isFinite(s.weightKg)||s.weightKg<0||s.weightKg>1000))){c.checked=false;s.done=false}progress()};r.append(w,make("span","kg"))}r.append(n,make("span",e.unit),c);card.append(r,warning)}}const effort=make("select");for(const v of ["未记录","轻松","适中","吃力","接近力竭","出现不适","无此器械"]){const o=make("option",v);effort.append(o)}effort.onchange=()=>dirty=true;const l=make("label","训练感受");l.append(effort);const felt=make("details",null,"felt");felt.append(make("summary","感受（选填）"),l);card.append(felt);rows.push({e,sets,effort});$("exercises").append(card)}progress()}
