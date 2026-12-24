@@ -2,17 +2,16 @@
 
 个人训练计划与每日打卡。
 
-## 当前目标
-- 8周居家徒手增肌，优先下肢、臀部及小腿，兼顾核心和上肢。
-- 为羽毛球建立基础力量、膝踝承载能力和单腿稳定性。
-- 不依赖器械；办公室辅助训练全程坐姿。
-- 训练中及次日关注关节反应，不追求关节疼痛或力竭。
-
 ## 当前计划
+[8周全身力量与稳定](plans/overview.md) · [手机训练与打卡](https://99881.github.io/personal-fitness/)
+
+[周一 · 上肢 A](plans/day1.md) · [周二 · 下肢 A](plans/day2.md) · [周三 · 控制与活动度](plans/day3.md) · [周四 · 上肢 B](plans/day4.md) · [周五 · 下肢 B](plans/day5.md) · [周六 · 居家低冲击](plans/day6.md) · [周日 · 居家恢复](plans/day7.md) · [首次下肢试练](plans/day8.md)
+
+## 旧版计划
 - [A组：下肢 V2.0](plans/A-lower-body.md)
 - [B组：核心与上肢 V1.0](plans/B-core-upper-body.md)
 - [C组：办公室辅助 V1.0](plans/C-office.md)
-- [8周进阶与每周安排](plans/overview.md)
+
 - [动作说明及安全原则](docs/training-guide.md)
 
 [动作图与来源](assets/exercises/README.md)（真人示范为主）
@@ -31,7 +30,7 @@
 
 ## 手机训练
 
-公开仓库模式：手机网页无需 Token 查看计划，打卡通过 GitHub 登录确认提交（也可选短期令牌直接提交）。训练记录和身体反馈均公开。
+填写后自动保存在当前浏览器，可从历史记录重开，不跨设备同步。公开提交需另行确认，未授权时只生成 GitHub 草稿。身体反馈和备注仅留本机。
 
 - [手机训练网页（启用 Pages 后）](https://99881.github.io/personal-fitness/)
 - [每日训练打卡（GitHub 表单）](https://github.com/99881/personal-fitness/issues/new?template=training-log.yml)
