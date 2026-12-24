@@ -5,7 +5,7 @@
 ## 当前计划
 [8周全身力量与稳定](plans/overview.md) · [手机训练与打卡](https://99881.github.io/personal-fitness/)
 
-[周一 · 上肢 A](plans/day1.md) · [周二 · 下肢 A](plans/day2.md) · [周三 · 控制与活动度](plans/day3.md) · [周四 · 上肢 B](plans/day4.md) · [周五 · 下肢 B](plans/day5.md) · [周六 · 居家低冲击](plans/day6.md) · [周日 · 居家恢复](plans/day7.md) · [首次下肢试练](plans/day8.md)
+[周一 · 上肢 A](plans/day1.md) · [周二 · 下肢 A](plans/lower2.md) · [周三 · 控制与活动度](plans/day3.md) · [周四 · 上肢 B](plans/day4.md) · [周五 · 下肢 B](plans/lower5.md) · [周六 · 居家低冲击](plans/day6.md) · [周日 · 居家恢复](plans/day7.md) · [首次下肢试练](plans/day8.md)
 
 ## 旧版计划
 - [A组：下肢 V2.0](plans/A-lower-body.md)
