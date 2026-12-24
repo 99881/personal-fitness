@@ -15,3 +15,21 @@
 - [A组动作图](../../plans/A-lower-body.md#动作图解按训练顺序)
 - [B组动作图](../../plans/B-core-upper-body.md#动作图解按训练顺序)
 - [C组动作图](../../plans/C-office.md#动作图解按训练顺序)
+
+## 八周计划示范图
+手机页按动作名称匹配。两张照片从左到右展示两个动作阶段，单张矢量图内并排显示动作变化。轻量腿举与腿举共用姿势。坐姿抗旋转采用俯视图。
+新增 form-* 照片来自上方注明的公共领域 free-exercise-db 固定版本。*-form.svg 为本项目原创关节位置图。
+
+- 0 · 坐姿推胸 · Machine_Bench_Press
+- 1 · 坐姿划船 · Seated_Cable_Rows
+- 2 · 高位下拉 · Wide-Grip_Lat_Pulldown
+- 3 · 侧平举 · Side_Lateral_Raise
+- 4 · 绳索弯举 · Standing_Biceps_Cable_Curl
+- 5 · 绳索下压 · Triceps_Pushdown_-_Rope_Attachment
+- 6 · 腿举 · Leg_Press
+- 7 · 坐姿腿弯举 · Seated_Leg_Curl
+- 8 · 坐姿提踵 · Seated_Calf_Raise
+- 10 · 坐姿肩推 · Machine_Shoulder_Military_Press
+- 11 · 反向飞鸟 · Reverse_Machine_Flyes
+- 12 · 侧桥 · Side_Bridge
+- 13 · 腿伸展 · Leg_Extensions
