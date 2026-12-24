@@ -1,5 +1,5 @@
-# Personal Fitness · V2.0
-[手机训练网站](https://99881.github.io/personal-fitness/?v=2.0) · [唯一的一周主计划](plans/overview.md)
+# Personal Fitness · V2.1
+[手机训练网站](https://99881.github.io/personal-fitness/?v=2.1) · [唯一的一周主计划](plans/overview.md)
 
 | 日程 | 训练目的 |
 |---|---|
