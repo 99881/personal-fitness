@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 445" role="img" aria-labelledby="title desc">
+<title id="title">专用侧平举机：双侧发力</title>
+<desc id="desc">正面两阶段示意。背靠座椅、脚稳踩地、肘或上臂贴器械软垫，向两侧抬至不高于肩部，然后缓慢下放。</desc>
+<defs>
+ <style>text{font-family:system-ui,sans-serif;fill:#173c34;font-weight:650}.frame{fill:none;stroke:#9ba9aa;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}.pad{fill:#516663;stroke:#314b45;stroke-width:2}.limb{fill:none;stroke:#c98560;stroke-width:19;stroke-linecap:round;stroke-linejoin:round}.forearm{fill:none;stroke:#e1a883;stroke-width:14;stroke-linecap:round}.machinearm{fill:none;stroke:#7f9593;stroke-width:12;stroke-linecap:round;stroke-linejoin:round}.pivot{fill:#91b6aa;stroke:#385e51;stroke-width:3}.ground{stroke:#a8b9b0;stroke-width:2}.arrow{fill:none;stroke:#197b56;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}</style>
+ <g id="base">
+  <path class="frame" d="M54 338 H306 M72 336 V154 Q72 124 102 124 H258 Q288 124 288 154 V336 M138 140 V320 M222 140 V320 M180 267 V340"/>
+  <rect x="141" y="127" width="78" height="150" rx="14" class="pad"/>
+  <rect x="132" y="254" width="96" height="24" rx="7" class="pad"/>
+  <path class="ground" d="M43 350 H317"/>
+  <path fill="#3d715f" d="M151 132 Q179 123 209 132 L222 156 207 176 205 235 Q180 249 155 235 L153 177 138 156Z"/>
+  <path fill="#35495e" d="M154 230 Q179 239 206 230 L215 269 206 299 H189 L180 278 171 299 H153 L144 269Z"/>
+  <path class="limb" d="M162 297 L153 340 M198 297 L207 340"/>
+  <path fill="#324b43" d="M143 341 Q152 334 166 340 L166 349 H135 Q132 344 143 341 M195 340 Q208 334 217 341 L225 349 H195Z"/>
+  <rect x="172" y="116" width="16" height="20" rx="5" fill="#ce8e6d"/>
+  <ellipse cx="180" cy="99" rx="23" ry="30" fill="#e1a883"/>
+  <path fill="#384a44" d="M158 99 Q152 64 180 65 Q207 66 202 99 Q192 80 179 82 Q167 86 158 99"/>
+  <path fill="none" stroke="#8b4a36" stroke-width="2" d="M176 111 Q180 114 184 111"/>
+  <circle class="pivot" cx="123" cy="152" r="9"/><circle class="pivot" cx="237" cy="152" r="9"/>
+ </g>
+</defs>
+<rect width="760" height="445" rx="18" fill="#e9f2ee"/>
+<text x="380" y="34" text-anchor="middle" font-size="23">器械侧平举 · 双侧向外抬</text>
+<g transform="translate(8 48)">
+ <rect x="3" y="0" width="360" height="356" rx="12" fill="#fff"/>
+ <text x="180" y="27" text-anchor="middle" font-size="20">① 起始：肘贴垫</text>
+ <use href="#base" transform="translate(0 -10)"/>
+ <path class="machinearm" d="M123 142 L126 209 M237 142 L234 209"/>
+ <path class="limb" d="M146 143 L134 199 M214 143 L226 199"/>
+ <path class="pad" d="M112 184 Q108 181 108 188 V213 Q110 221 118 221 H131 V185Z M248 184 Q252 181 252 188 V213 Q250 221 242 221 H229 V185Z"/>
+ <path class="forearm" d="M134 199 L141 189 M226 199 L219 189"/>
+ <circle cx="141" cy="189" r="7" fill="#c98560"/><circle cx="219" cy="189" r="7" fill="#c98560"/>
+ <path class="arrow" d="M105 205 Q88 188 86 165 M86 165 l-6 11 M86 165 l9 7 M255 205 Q272 188 274 165 M274 165 l6 11 M274 165 l-9 7"/>
+</g>
+<g transform="translate(389 48)">
+ <rect x="3" y="0" width="360" height="356" rx="12" fill="#fff"/>
+ <text x="180" y="27" text-anchor="middle" font-size="20">② 抬起：不超过肩高</text>
+ <use href="#base" transform="translate(0 -10)"/>
+ <path class="machinearm" d="M123 142 L91 166 M237 142 L269 166"/>
+ <path class="limb" d="M146 143 L99 157 M214 143 L261 157"/>
+ <path class="pad" d="M78 161 Q76 169 86 172 L112 167 Q117 164 115 158 L113 153 L78 158Z M282 161 Q284 169 274 172 L248 167 Q243 164 245 158 L247 153 L282 158Z"/>
+ <path class="forearm" d="M99 157 L92 145 M261 157 L268 145"/>
+ <circle cx="92" cy="145" r="7" fill="#c98560"/><circle cx="268" cy="145" r="7" fill="#c98560"/>
+ <path class="arrow" d="M129 197 Q102 185 96 172 M96 172 l-2 10 M96 172 l11 5 M231 197 Q258 185 264 172 M264 172 l2 10 M264 172 l-11 5"/>
+ <path stroke="#b1bdb5" stroke-width="2" stroke-dasharray="5 5" d="M44 141 H119 M241 141 H316"/>
+</g>
+<text x="380" y="427" text-anchor="middle" font-size="18">肩保持自然、不耸肩 · 轻档起步 · 慢放回</text>
+</svg>

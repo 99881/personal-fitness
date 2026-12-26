@@ -1,14 +1,14 @@
-# Personal Fitness · V2.3
-[手机训练网站](https://99881.github.io/personal-fitness/?v=2.3) · [唯一的一周主计划](plans/overview.md)
+# Personal Fitness · V2.4
+[手机训练网站](https://99881.github.io/personal-fitness/?v=2.4) · [唯一的一周主计划](plans/overview.md)
 
 | 日程 | 训练目的 |
 |---|---|
-| [周一](plans/gym1.md) | 胸肩推力，兼顾背部 |
+| [周一](plans/gym1.md) | 胸肩推力、夹胸、器械侧平举，兼顾背部（17组，可选核心2组） |
 | [周二](plans/gym2.md) | 腿举、器械提踵、腿弯举、腿伸展、髋外展 |
 | [周三](plans/gym3.md) | 器械核心 · 腹部卷曲、抗旋转、抗侧屈 |
-| [周四](plans/gym4.md) | 背部拉力，兼顾胸部 |
+| [周四](plans/gym4.md) | 背部拉力、器械侧平举，兼顾胸部（16组） |
 | [周五](plans/gym5.md) | 史密斯硬拉、史密斯臀推、轻腿举、器械提踵、腿弯举、腿伸展、髋内收 |
-| [周六](plans/day6.md) | 居家低冲击、平衡 |
+| [周六](plans/day6.md) | 两选一：低冲击恢复（可快走）／徒手核心8轮 |
 | [周日](plans/day7.md) | 完全休息 |
 
 当前仅一套周计划。旧打卡及历史计划保留在独立历史入口。网站默认自动保存本机，身体反馈和备注不会公开。  
