@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="405" viewBox="0 0 760 405" role="img" aria-labelledby="title desc"><title id="title">单腿臀桥</title><desc id="desc">仰卧，一脚稳踩地面，另一腿屈膝抬起；由臀部抬骨盆，支撑腿大腿与躯干接近一线，头肩留垫。</desc><defs><style>text{font-family:system-ui,sans-serif;font-weight:650;fill:#173c49}.person{fill:none;stroke:#197c78;stroke-width:19;stroke-linecap:round;stroke-linejoin:round}.leg{fill:none;stroke:#173c49;stroke-width:13;stroke-linecap:round;stroke-linejoin:round}.free{fill:none;stroke:#cb6d42;stroke-width:12;stroke-linecap:round;stroke-linejoin:round}.floor{stroke:#c1d9d4;stroke-width:4}.guide{stroke:#95b8ad;stroke-width:3;stroke-dasharray:7 6;fill:none}.arrow{fill:none;stroke:#197c78;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}.mat{fill:#c4ddd6}.head{fill:#173c49}</style></defs><rect width="760" height="405" rx="16" fill="#eff6f4"/><text x="380" y="34" text-anchor="middle" font-size="25">单腿臀桥 · 骨盆保持水平</text><g transform="translate(9 48)"><rect width="360" height="314" rx="12" fill="#fff"/><text x="180" y="29" text-anchor="middle" font-size="21">① 仰卧 · 一脚踩稳</text>
+<rect class="mat" x="24" y="256" width="312" height="12" rx="5"/><path class="floor" d="M22 269 H338"/>
+<circle class="head" cx="62" cy="232" r="20"/>
+<path class="person" d="M89 246 L178 246"/><path class="leg" d="M178 246 L235 178 L276 252 H297"/>
+<path class="free" d="M178 245 L173 161 L219 157"/><path class="leg" stroke-width="8" d="M112 247 L144 253 L189 253"/>
+<circle cx="178" cy="245" r="6" fill="#cb6d42"/><path class="arrow" d="M151 232 V192 l-7 11 m7 -11 l7 11"/>
+<text x="180" y="298" text-anchor="middle" font-size="17">橙色腿屈膝抬起，脚掌不滑</text></g><g transform="translate(391 48)"><rect width="360" height="314" rx="12" fill="#fff"/><text x="180" y="29" text-anchor="middle" font-size="21">② 夹臀抬髋 · 停1秒</text>
+<rect class="mat" x="24" y="256" width="312" height="12" rx="5"/><path class="floor" d="M22 269 H338"/>
+<circle class="head" cx="62" cy="232" r="20"/>
+<path class="person" d="M89 246 L178 199"/><path class="leg" d="M178 199 L235 172 L276 252 H297"/>
+<path class="free" d="M178 199 L170 122 L214 115"/><path class="leg" stroke-width="8" d="M108 244 L145 253 L189 253"/>
+<path class="guide" d="M89 246 L235 172"/><circle cx="178" cy="199" r="6" fill="#cb6d42"/>
+<text x="180" y="298" text-anchor="middle" font-size="17">头肩贴垫，骨盆不旋转</text></g><text x="380" y="390" text-anchor="middle" font-size="17">若后侧抽筋或不稳，停止单腿版本，改双腿或休息</text></svg>
