@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="405" viewBox="0 0 760 405" role="img" aria-labelledby="title desc"><title id="title">自重髋铰链</title><desc id="desc">侧面示意。双脚稳定、膝微屈，髋后移，躯干以中立脊柱随髋前倾；臀部发力站直。不做深蹲。</desc><defs><style>text{font-family:system-ui,sans-serif;font-weight:650;fill:#173c49}.person{fill:none;stroke:#197c78;stroke-width:19;stroke-linecap:round;stroke-linejoin:round}.leg{fill:none;stroke:#173c49;stroke-width:13;stroke-linecap:round;stroke-linejoin:round}.free{fill:none;stroke:#cb6d42;stroke-width:12;stroke-linecap:round;stroke-linejoin:round}.floor{stroke:#c1d9d4;stroke-width:4}.guide{stroke:#95b8ad;stroke-width:3;stroke-dasharray:7 6;fill:none}.arrow{fill:none;stroke:#197c78;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}.mat{fill:#c4ddd6}.head{fill:#173c49}</style></defs><rect width="760" height="405" rx="16" fill="#eff6f4"/><text x="380" y="34" text-anchor="middle" font-size="25">自重髋铰链 · 髋向后移</text><g transform="translate(9 48)"><rect width="360" height="314" rx="12" fill="#fff"/><text x="180" y="29" text-anchor="middle" font-size="21">① 站稳 · 膝微屈</text><path class="floor" d="M30 273 H330"/>
+<circle class="head" cx="173" cy="63" r="21"/>
+<path class="person" d="M173 91 L174 171"/><path class="leg" d="M174 171 L181 218 L174 263 H207"/>
+<path class="free" stroke-width="9" d="M173 97 L201 139 L181 167"/>
+<path class="guide" d="M174 170 V265"/><text x="180" y="302" text-anchor="middle" font-size="17">腹部稳定，全脚掌踩稳</text></g><g transform="translate(391 48)"><rect width="360" height="314" rx="12" fill="#fff"/><text x="180" y="29" text-anchor="middle" font-size="21">② 屁股后移 · 背中立</text><path class="floor" d="M30 273 H330"/>
+<circle class="head" cx="206" cy="87" r="21"/>
+<path class="person" d="M185 107 L126 171"/><path class="leg" d="M126 171 L178 217 L174 263 H207"/>
+<path class="free" stroke-width="9" d="M185 108 L194 153 L136 171"/>
+<path class="guide" d="M126 171 L206 87 M178 217 L174 263"/>
+<path class="arrow" d="M157 170 H89 l11 -8 m-11 8 l11 8"/>
+<text x="180" y="302" text-anchor="middle" font-size="17">小腿近竖直，臀部发力站直</text></g><text x="380" y="390" text-anchor="middle" font-size="17">只到舒适牵张幅度，不弓腰、不变成深蹲、不顶腰</text></svg>

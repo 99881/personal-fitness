@@ -1,5 +1,5 @@
-# Personal Fitness · V2.5.2
-[手机训练网站](https://99881.github.io/personal-fitness/?v=2.5.2) · [唯一的一周主计划](plans/overview.md)
+# Personal Fitness · V2.5.3
+[手机训练网站](https://99881.github.io/personal-fitness/?v=2.5.3) · [唯一的一周主计划](plans/overview.md)
 
 | 日程 | 训练目的 |
 |---|---|
@@ -14,4 +14,6 @@
 当前仅一套周计划。旧打卡及历史计划保留在独立历史入口。网站默认自动保存本机，身体反馈和备注不会公开。  
 [配图来源](assets/exercises/README.md) · [部署与数据兼容](web/DEPLOY.md) · [版本历史](CHANGELOG.md)
 
-[周三核心动作视频](https://99881.github.io/personal-fitness/?v=2.5.2#plan-D3)：点动作卡的「动作视频」。当前训练安排、组数与历史打卡沿用 V2.4；第三方播放器仅在点选后加载，外部平台不可用时可打开原视频。
+[周三核心动作视频](https://99881.github.io/personal-fitness/?v=2.5.3#plan-D3)：点动作卡的「动作视频」。当前训练安排、组数与历史打卡沿用 V2.4；第三方播放器仅在点选后加载，外部平台不可用时可打开原视频。
+
+[2027-01-01 临时居家臀腿（仅当天）](https://99881.github.io/personal-fitness/?v=2.5.3&date=2027-01-01)：约30分钟，不改变常规周五计划，记录独立保存。

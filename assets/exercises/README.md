@@ -49,3 +49,5 @@ V2.3 周五新增独立史密斯臀推使用新制 smith-hip-thrust.svg 两相�
 
 V2.4：器械夹胸 pec-deck-0.jpg 与 pec-deck-1.jpg（打开、夹拢）来自上述固定公共领域版本 Butterfly；machine-lateral-raise.svg 是专用侧平举机两阶段正面原创示意，软垫贴肘／上臂，向身体两侧外展至舒适高度，勿耸肩、勿借力；不是哑铃侧平举、绳索侧平举或反向飞鸟。旧绳索侧平举示意保留以供历史计划。可选坐姿绳索卷腹共用对应原图。
 V2.4 周六徒手核心：仰卧反向卷腹两阶段照片来自上述公共领域固定版本 Reverse_Crunch；仅做小幅骨盆卷曲，头肩留在垫上，不必达到第二张照片的最大幅度。死虫式、平板支撑、侧桥分别使用既有 dead-form.svg、plank-hold.jpg、form-12-0/1.jpg。低冲击恢复或徒手核心两套择一。
+
+V2.5.3 仅2027-01-01居家临时计划：自重深蹲沿用公共领域 squat-0/1.jpg，双腿臀桥备选沿用 bridge-0/1.jpg。home-single-bridge.svg（单腿臀桥）、home-hip-hinge.svg（徒手髋铰链）、home-chair-split.svg（稳固靠墙座椅辅助分腿蹲）是本项目原创两阶段示意；仅做舒适幅度。
