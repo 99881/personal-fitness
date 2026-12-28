@@ -20,3 +20,13 @@ summary{cursor:pointer;color:#28604b;min-height:34px;padding:8px 0;font-size:14p
 [hidden]{display:none!important}
 @media(max-width:360px){main{padding-right:9px;padding-left:9px}.card{padding:12px}.setrow.weighted{grid-template-columns:minmax(38px,1fr) minmax(48px,65px) auto minmax(45px,65px) auto 25px;gap:4px}}
 .dailyHero .phase:not([hidden]){display:grid;grid-template-columns:65px minmax(0,1fr);align-items:center;gap:5px;margin:9px 0}.dailyHero .phase select{margin:0;padding:7px;font-size:14px}.dailyHero #guide>p:first-child{font-size:14px}.dailyHero #guide details{margin-top:6px}.dailyHero #guide details summary{min-height:29px;padding:5px 0}.dailyHero .adjust{margin:4px 0}.dailyHero .adjust summary{min-height:30px;padding:5px 0}.dailyHero .progressTitle{margin-top:9px}.dailyHero .muted{margin:4px 0}.dailyHero h2{margin-bottom:8px}
+/* Optional video layer, independent of tracking controls. */
+.exerciseVideo{border-top:1px solid var(--line);margin-top:.8rem;padding-top:.15rem}
+.exerciseVideo>summary{color:var(--green);font-weight:700;cursor:pointer;min-height:44px;line-height:1.35;padding:12px 0}
+.videoPanel{padding:0 0 .65rem;min-width:0}.videoTip{font-size:.88rem;color:var(--mute);line-height:1.55;margin:.3rem 0 .65rem}
+.videoVariant,.videoCredit{display:block}.videoCredit:not(:empty){margin:.4rem 0;font-size:.78rem;color:var(--mute)}
+.videoSources,.videoLinks{display:flex;align-items:center;gap:.35rem .75rem;flex-wrap:wrap}
+.videoSources button{min-height:42px;padding:.4rem .8rem;margin:.2rem 0;font-size:.89rem}.videoSources button[aria-expanded=true]{background:var(--green);color:white}
+.videoLinks a{display:inline-flex;align-items:center;min-height:38px;font-size:.8rem;color:var(--green);text-decoration:underline}
+.videoSlot:empty{display:none}.videoSlot{margin:.3rem 0}.exercisePlayer{display:block;border:0;border-radius:10px;width:100%;aspect-ratio:16/9;background:#142923}.exercisePlayer:is(video){aspect-ratio:4/3}
+.weekVideoNav{margin:.3rem 0 .5rem;text-decoration:underline;color:var(--green);display:inline-block;padding:.5rem 0}
