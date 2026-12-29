@@ -51,3 +51,5 @@ V2.4：器械夹胸 pec-deck-0.jpg 与 pec-deck-1.jpg（打开、夹拢）来自
 V2.4 周六徒手核心：仰卧反向卷腹两阶段照片来自上述公共领域固定版本 Reverse_Crunch；仅做小幅骨盆卷曲，头肩留在垫上，不必达到第二张照片的最大幅度。死虫式、平板支撑、侧桥分别使用既有 dead-form.svg、plank-hold.jpg、form-12-0/1.jpg。低冲击恢复或徒手核心两套择一。
 
 V2.5.3 仅2027-01-01居家临时计划：自重深蹲沿用公共领域 squat-0/1.jpg，双腿臀桥备选沿用 bridge-0/1.jpg。home-single-bridge.svg（单腿臀桥）、home-hip-hinge.svg（徒手髋铰链）、home-chair-split.svg（稳固靠墙座椅辅助分腿蹲）是本项目原创两阶段示意；仅做舒适幅度。
+
+V2.5.4 周三：standing-woodchop-0/1.jpg 为固定公共领域 Free Exercise DB 的 Standing_Cable_Wood_Chop 两端照片（高位滑轮起、对侧髋结束）。core-vkr.png、core-bench-reverse.png、core-floor-reverse.png、core-gentle-ab.png、core-hip-flexor.png、core-side-stretch.png 为本站原创两阶段示意，配套 core-*.mp4 为原创无声动作动画；非真人录像。原作者公开视频仅链接/正式播放器，不复制。原作者：SET FOR SET（坐姿卷腹）、John Chase（徒手反卷）、Live Lean TV/ HASfit（肘撑举膝）、Lucas Sheehan / Prestige-Fit（平凳反卷）、Central Fitness Online（高到低伐木式）、Coury & Buehler Physical Therapy（站姿髋屈肌伸展）、Physitrack（腹部及侧腰伸展）。

@@ -1,5 +1,14 @@
 // Public original videos. Only load external players on a user's click.
 const catalog={
+ "轻量绳索卷腹":["1LzeEo26TeA","SET FOR SET"],
+ "轻徒手反向卷腹":["3waKoMSctJ8","John Chase"],
+ "坐姿绳索负重卷腹":["1LzeEo26TeA","SET FOR SET"],
+ "双杠肘撑举膝":["7KDDZtaUaxw","Live Lean TV Daily Exercises"],
+ "平凳反向卷腹":["_l0lWQPVcrw","Lucas Sheehan"],
+ "绳索斜向下拉（高到低伐木式）":["umKKKlD6fhk","Central Fitness Online"],
+ "腹部轻伸展（低幅俯卧）":[null,"Physitrack"],
+ "站姿髋屈肌伸展":["ljCDEb_MIto","Coury & Buehler Physical Therapy"],
+ "站姿侧腰伸展":[null,"Physitrack"],
  "坐姿推胸": [
   "CIykDiF4sfg",
   "PureGym",
@@ -178,8 +187,26 @@ const variants={
  "平板支撑":[["平板支撑","标准 · 前臂支撑"],["屈膝平板支撑","降低难度 · 膝盖着地"]],
  "侧桥":[["侧桥","标准 · 前臂侧撑"],["屈膝侧桥","降低难度 · 屈膝侧撑"]]
 };
-const localClips={"坐姿Pallof抗旋转":"seated-pallof.mp4","低位绳索抗侧屈保持":"cable-anti-tilt.mp4"};
+const localClips={"坐姿Pallof抗旋转":"seated-pallof.mp4","低位绳索抗侧屈保持":"cable-anti-tilt.mp4",
+ "轻量绳索卷腹":"core-seated-crunch.mp4","坐姿绳索负重卷腹":"core-seated-crunch.mp4",
+ "轻徒手反向卷腹":"core-floor-reverse.mp4",
+ "双杠肘撑举膝":"core-vkr.mp4","平凳反向卷腹":"core-bench-reverse.mp4",
+ "绳索斜向下拉（高到低伐木式）":"core-high-low-chop.mp4",
+ "腹部轻伸展（低幅俯卧）":"core-gentle-ab.mp4","站姿髋屈肌伸展":"core-hip-flexor.mp4","站姿侧腰伸展":"core-side-stretch.mp4"
+};
+const directVideos={
+ "腹部轻伸展（低幅俯卧）":["https://us.physitrack.com/home-exercise-video/cobra-stretch","Physitrack · Cobra stretch（只参考小幅度）"],
+ "站姿侧腰伸展":["https://us.physitrack.com/home-exercise-video/standing-side-flexion-stretch","Physitrack · Standing side flexion stretch"],
+ "双杠肘撑举膝":["https://hasfit.com/exercises/captains-chair-knee-raise/","HASfit · 原作者举膝演示"],
+ "平凳反向卷腹":["https://prestige-fit.com/exercises/core/bench-reverse-crunch/","Prestige-Fit · 原作者动作视频"]
+};
 const cue={
+ "轻量绳索卷腹":"与正式卷腹动作相同，只用轻档激活，不计正式组。",
+ "轻徒手反向卷腹":"仅小幅骨盆卷曲；视频参考动作路径，不模仿过高抬臀。",
+ "坐姿绳索负重卷腹":"背对高滑轮、手固定肩旁，肋骨向骨盆卷曲；不折髋或牵颈。",
+ "双杠肘撑举膝":"只看肘垫支撑屈膝与小幅骨盆卷曲，不用直腿甩摆。",
+ "平凳反向卷腹":"水平凳，头肩留支撑；尾骨小幅离凳，勿卷太高。",
+ "绳索斜向下拉（高到低伐木式）":"高滑轮→对侧髋前，胸髋自然协调；不是直臂下压、Pallof或静态保持。让脚自然转动，勿强拧腰。",
  "坐姿Pallof抗旋转":"看双手：从胸前向正前方推。拉力来自侧面，肩膀和骨盆不跟着转。",
  "低位绳索抗侧屈保持":"看躯干：绳索从侧下方拉，近侧手握住不动，肩髋保持水平。不是侧弯，也不用走路。",
  "史密斯架平地站姿提踵":"本计划只用平地，不垫松散杠铃片；先确认架杆、限位和防滑支撑。",
@@ -198,7 +225,7 @@ function panel(key,label){
  const sources=[];
  if(localClips[key])sources.push({label:"本站动画",credit:"原创无声动作图解 · 非真人录像",file:"./video/"+localClips[key]});
  if(bv)sources.push({label:"B站示范",credit:bAuthor+" · 哔哩哔哩",frame:"https://player.bilibili.com/player.html?bvid="+bv+"&page=1&autoplay=0&danmaku=0"});
- sources.push({label:bv?"YouTube 示范":"真人示范",credit:author+" · YouTube",frame:"https://www.youtube-nocookie.com/embed/"+yt+"?autoplay=0&playsinline=1&rel=0",direct:"https://www.youtube.com/watch?v="+yt});
+ if(yt)sources.push({label:bv?"YouTube 示范":"真人示范",credit:author+" · YouTube",frame:"https://www.youtube-nocookie.com/embed/"+yt+"?autoplay=0&playsinline=1&rel=0",direct:"https://www.youtube.com/watch?v="+yt});
  const buttons=node("div",null,"videoSources"),slot=node("div",null,"videoSlot"),note=node("small",null,"videoCredit");
  function activate(s,b){
   const was=b.getAttribute("aria-expanded")==="true";stopVideos();if(was)return;
@@ -211,7 +238,8 @@ function panel(key,label){
  for(const s of sources){const b=node("button",s.label,"secondary videoLoad");b.type="button";b.setAttribute("aria-label",key+"："+s.label);b.setAttribute("aria-expanded","false");b.onclick=()=>activate(s,b);buttons.append(b)}
  const links=node("div",null,"videoLinks");
  if(bv)links.append(external("https://www.bilibili.com/video/"+bv+"/","B站中文 · "+bAuthor));
- links.append(external("https://www.youtube.com/watch?v="+yt,"原视频 · "+author));
+ if(yt)links.append(external("https://www.youtube.com/watch?v="+yt,"原视频 · "+author));
+ if(directVideos[key])links.append(external(directVideos[key][0],directVideos[key][1]));
  wrap.append(buttons,slot,note,links);return wrap
 }
 export function appendVideos(host,name){
