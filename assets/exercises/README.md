@@ -53,3 +53,6 @@ V2.4 周六徒手核心：仰卧反向卷腹两阶段照片来自上述公共领
 V2.5.3 仅2027-01-01居家临时计划：自重深蹲沿用公共领域 squat-0/1.jpg，双腿臀桥备选沿用 bridge-0/1.jpg。home-single-bridge.svg（单腿臀桥）、home-hip-hinge.svg（徒手髋铰链）、home-chair-split.svg（稳固靠墙座椅辅助分腿蹲）是本项目原创两阶段示意；仅做舒适幅度。
 
 V2.5.4 周三：standing-woodchop-0/1.jpg 为固定公共领域 Free Exercise DB 的 Standing_Cable_Wood_Chop 两端照片（高位滑轮起、对侧髋结束）。core-vkr.png、core-bench-reverse.png、core-floor-reverse.png、core-gentle-ab.png、core-hip-flexor.png、core-side-stretch.png 为本站原创两阶段示意，配套 core-*.mp4 为原创无声动作动画；非真人录像。原作者公开视频仅链接/正式播放器，不复制。原作者：SET FOR SET（坐姿卷腹）、John Chase（徒手反卷）、Live Lean TV/ HASfit（肘撑举膝）、Lucas Sheehan / Prestige-Fit（平凳反卷）、Central Fitness Online（高到低伐木式）、Coury & Buehler Physical Therapy（站姿髋屈肌伸展）、Physitrack（腹部及侧腰伸展）。
+
+
+V2.5.6 周三：垫上屈膝反向卷腹沿用core-floor-reverse.png及既有无声动画；russian-twist-feet-down.svg为本站原创侧面起始与俯视路径示意，明确双脚落地、徒手、小幅转胸。俄罗斯转体参考NASM官方动作库与其链接的YouTube视频s0kT80JLCfA；原视频仅通过原作者播放器或链接提供，不复制。

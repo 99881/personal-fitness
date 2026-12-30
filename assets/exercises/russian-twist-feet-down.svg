@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="520" viewBox="0 0 1000 520" role="img" aria-labelledby="title desc">
+ <title id="title">俄罗斯转体：双脚落地入门版</title>
+ <desc id="desc">左侧侧面起始：屈膝坐在垫上，双脚落地，躯干轻微后倾但不弓腰，双手在胸前。右侧俯视路径：肩带和双手小幅左右转动，臀部坐稳，不追求触地。左右各转一次计两次。</desc>
+ <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto-start-reverse"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#d66a31" stroke-width="1.5"/></marker></defs>
+ <rect width="1000" height="520" rx="24" fill="#eff6f4"/>
+ <g font-family="sans-serif" fill="#173c34">
+ <text x="38" y="48" font-size="27">俄罗斯转体 · 双脚落地</text>
+ <text x="38" y="83" font-size="19">先徒手、慢速、小幅度；腰背不适停止</text>
+ <line x1="499" y1="112" x2="499" y2="406" stroke="#c6dcd4"/>
+ <text x="48" y="140" font-size="21">① 侧面：起始姿势</text>
+ <path d="M50 370 H450" stroke="#b0cbc0" stroke-width="9" stroke-linecap="round"/>
+ <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M213 349 L173 234" stroke="#267d70" stroke-width="25"/>
+ <path d="M213 349 L310 290 L360 360 L406 360" stroke="#173c49" stroke-width="15"/>
+ <path d="M213 349 L293 306 L340 360 L382 360" stroke="#638a85" stroke-width="12"/>
+ <path d="M177 250 L217 278 L244 256" stroke="#d66a31" stroke-width="12"/>
+ <path d="M188 253 L216 267 L244 256" stroke="#173c49" stroke-width="9"/>
+ </g>
+ <circle cx="164" cy="201" r="22" fill="#173c49"/>
+ <text x="45" y="192" font-size="17">背部保持中立</text>
+ <path d="M113 204 L151 253" fill="none" stroke="#6a8c80" stroke-width="2"/>
+ <text x="285" y="242" font-size="17">手靠近胸前</text>
+ <path d="M295 248 L251 259" stroke="#6a8c80" stroke-width="2"/>
+ <text x="294" y="402" font-size="17">双脚稳稳落地</text>
+ <text x="537" y="140" font-size="21">② 俯视：左右控制转动</text>
+ <ellipse cx="750" cy="299" rx="57" ry="30" fill="#b5d0c5"/>
+ <path d="M723 310 L705 364 L694 391 M777 310 L795 364 L806 391" fill="none" stroke="#173c49" stroke-width="15" stroke-linecap="round"/>
+ <path d="M706 251 L794 251" stroke="#267d70" stroke-width="23" stroke-linecap="round"/>
+ <path d="M706 251 L750 201 L794 251" fill="none" stroke="#173c49" stroke-width="10" stroke-linejoin="round"/>
+ <circle cx="750" cy="254" r="19" fill="#173c49"/>
+ <path d="M708 263 L785 234 M708 263 L726 201 L785 234" fill="none" stroke="#d66a31" stroke-width="8" stroke-linejoin="round" opacity=".65"/>
+ <path d="M717 234 L792 263 M717 234 L774 201 L792 263" fill="none" stroke="#267d70" stroke-width="8" stroke-linejoin="round" opacity=".5"/>
+ <path d="M682 220 Q750 156 818 220" fill="none" stroke="#d66a31" stroke-width="3" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+ <text x="835" y="283" font-size="17">肩与手一起转</text>
+ <text x="835" y="312" font-size="17">臀部坐稳</text>
+ <path d="M831 304 L814 304" stroke="#6a8c80" stroke-width="2"/>
+ <text x="565" y="406" font-size="17">示意小幅路径，不要求触地或固定角度</text>
+ <text x="40" y="458" font-size="20">左转1次 + 右转1次 = 2次；每组左右合计16–20次</text>
+ <text x="40" y="492" font-size="17" fill="#536f63">原创动作路径示意；以舒适、可控的实际动作和原作者视频为准</text>
+ </g>
+</svg>

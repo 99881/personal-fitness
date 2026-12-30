@@ -1,5 +1,6 @@
 // Public original videos. Only load external players on a user's click.
 const catalog={
+ "俄罗斯转体（双脚落地）":["s0kT80JLCfA","NASM"],
  "轻量绳索卷腹":["1LzeEo26TeA","SET FOR SET"],
  "轻徒手反向卷腹":["3waKoMSctJ8","John Chase"],
  "坐姿绳索负重卷腹":["1LzeEo26TeA","SET FOR SET"],
@@ -181,7 +182,7 @@ const catalog={
  ]
 };
 const node=(tag,text,className)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(className)n.className=className;return n};
-const aliases={"轻量腿举":"腿举"};
+const aliases={"轻量腿举":"腿举","垫上屈膝反向卷腹":"轻徒手反向卷腹"};
 const variants={
  "器械提踵（腿举机或史密斯）":[["腿举机提踵","首选 · 腿举机"],["史密斯架平地站姿提踵","备用 · 平地史密斯"]],
  "平板支撑":[["平板支撑","标准 · 前臂支撑"],["屈膝平板支撑","降低难度 · 膝盖着地"]],
@@ -195,12 +196,14 @@ const localClips={"坐姿Pallof抗旋转":"seated-pallof.mp4","低位绳索抗�
  "腹部轻伸展（低幅俯卧）":"core-gentle-ab.mp4","站姿髋屈肌伸展":"core-hip-flexor.mp4","站姿侧腰伸展":"core-side-stretch.mp4"
 };
 const directVideos={
+ "俄罗斯转体（双脚落地）":["https://www.nasm.org/resource-center/exercise-library/russian-twist","NASM · 动作说明与原作者视频"],
  "腹部轻伸展（低幅俯卧）":["https://us.physitrack.com/home-exercise-video/cobra-stretch","Physitrack · Cobra stretch（只参考小幅度）"],
  "站姿侧腰伸展":["https://us.physitrack.com/home-exercise-video/standing-side-flexion-stretch","Physitrack · Standing side flexion stretch"],
  "双杠肘撑举膝":["https://hasfit.com/exercises/captains-chair-knee-raise/","HASfit · 原作者举膝演示"],
  "平凳反向卷腹":["https://prestige-fit.com/exercises/core/bench-reverse-crunch/","Prestige-Fit · 原作者动作视频"]
 };
 const cue={
+ "俄罗斯转体（双脚落地）":"采用双脚落地的徒手版本，手在胸前、背部中立，小幅慢转；不模仿抬脚或重负荷。左1次+右1次记2次，每组合计16–20次，腰背不适停止。",
  "轻量绳索卷腹":"与正式卷腹动作相同，只用轻档激活，不计正式组。",
  "轻徒手反向卷腹":"仅小幅骨盆卷曲；视频参考动作路径，不模仿过高抬臀。",
  "坐姿绳索负重卷腹":"背对高滑轮、手固定肩旁，肋骨向骨盆卷曲；不折髋或牵颈。",
@@ -249,3 +252,4 @@ export function appendVideos(host,name){
  box.append(s);for(const [key,label] of records){if(cue[key])box.append(node("p",cue[key],"videoTip"));const p=panel(key,label);if(p)box.append(p)}
  box.addEventListener("toggle",()=>{if(!box.open&&box.querySelector("iframe,video"))stopVideos()});host.append(box)
 }
+
