@@ -1,4 +1,4 @@
-import {appendVideos,stopVideos} from "./exercise-videos.js?v=2.5.6";
+import {appendVideos,stopVideos} from "./exercise-videos.js?v=2.5.7";
 const $=id=>document.getElementById(id);
 const API="https://api.github.com/repos/99881/personal-fitness", plans={A:"A-lower-body.md",B:"B-core-upper-body.md",C:"C-office.md",G:"2026-12-16-gym-upper.md"};
 
@@ -13,12 +13,13 @@ const activeGroup=g=>weekGroups.includes(g)||g===specialGroup;
 for(const g of legacyGroups){
  const n=g.slice(1),path=(n==="6"||n==="7"?"day":"gym")+n+".md";
  if(g!=="D8")plans[g]=path;
- plans[g+"v17"]=path;plans[g+"v18"]=path;if(g!=="D8")plans[g+"v19"]=path;if(g==="D2"||g==="D3"||g==="D5")plans[g+"v20"]=path;if(g==="D2"||g==="D5")plans[g+"v22"]=path;if(g==="D1"||g==="D4"||g==="D6")plans[g+"v23"]=path;if(g==="D2")plans[g+"v251"]=path;if(g==="D3")plans[g+"v253"]=path;if(["D1","D2","D4","D5"].includes(g))plans[g+"v254"]=path;if(g==="D3")plans[g+"v255"]=path;
+ plans[g+"v17"]=path;plans[g+"v18"]=path;if(g!=="D8")plans[g+"v19"]=path;if(g==="D2"||g==="D3"||g==="D5")plans[g+"v20"]=path;if(g==="D2"||g==="D5")plans[g+"v22"]=path;if(g==="D1"||g==="D4"||g==="D6")plans[g+"v23"]=path;if(g==="D2")plans[g+"v251"]=path;if(g==="D3")plans[g+"v253"]=path;if(["D1","D2","D4","D5"].includes(g))plans[g+"v254"]=path;if(g==="D3"){plans[g+"v255"]=path;plans[g+"v256"]=path;}
 }
 for(const n of [1,2,3,4,5,8])plans["D"+n+"prev"]=(n===2||n===5?"lower":"day")+n+".md";
 for(const n of [2,5])plans["D"+n+"old"]="day"+n+".md";
 const isArchive=g=>!activeGroup(g)&&g!=="overview";
-const hasPhase=g=>/^D[1-5]$/.test(g)||/^D[1-5](old|prev|v17|v18)$/.test(g)||/^D[1245]v19$/.test(g)||/^D[235]v20$/.test(g)||/^D[25]v22$/.test(g)||/^D[14]v23$/.test(g)||g==="D2v251"||g==="D3v253"||g==="D3v255"||/^D[1245]v254$/.test(g)||g==="D6v18";
+const hasPhase=g=>/^D[1-5]$/.test(g)||/^D[1-5](old|prev|v17|v18)$/.test(g)||/^D[1245]v19$/.test(g)||/^D[235]v20$/.test(g)||/^D[25]v22$/.test(g)||/^D[14]v23$/.test(g)||g==="D2v251"||g==="D3v253"||g==="D3v255"||g==="D3v256"||/^D[1245]v254$/.test(g)||g==="D6v18";
+const archive256=g=>g==="D3v256";
 const archive255=g=>g==="D3v255";
 const archive18=g=>/v18$/.test(g);const archive19=g=>/v19$/.test(g);const archive20=g=>/v20$/.test(g);const archive22=g=>/v22$/.test(g);const archive23=g=>/^D[146]v23$/.test(g);const archive251=g=>g==="D2v251";const archive253=g=>g==="D3v253";const archive254=g=>/^D[1245]v254$/.test(g);const revised255=g=>["D1","D2","D4","D5"].includes(g);
 const groupLabels={D1:"周一 · 胸部优先",D2:"周二 · 下肢 A",D3:"周三 · 核心专项",D4:"周四 · 背肩优先",D5:"周五 · 下肢 B",D6:"周六 · 居家二选一",D7:"周日 · 完全休息"};
@@ -38,6 +39,8 @@ function selectGroup(g){
  s.value=g;
 }
 const pictures={
+ "坐姿双向卷腹机":["dual-abdominal-crunch.svg"],
+ "轻量双向卷腹机":["dual-abdominal-crunch.svg"],
  "垫上屈膝反向卷腹":["core-floor-reverse.png"],
  "俄罗斯转体（双脚落地）":["russian-twist-feet-down.svg"],
  "轻量绳索卷腹":["seated-crunch-0.jpg","seated-crunch-1.jpg"],
@@ -210,14 +213,14 @@ function decode(s){return new TextDecoder().decode(Uint8Array.from(atob(s.replac
 async function gh(path,opt={}){if(opt.method&&opt.method!=="GET"&&!token)throw Error("写入需要授权");const r=await fetch(API+path,{signal:AbortSignal.timeout(15000),...opt,cache:"no-store",headers:{Accept:"application/vnd.github+json",...(token?{Authorization:"Bearer "+token}:{}),...(opt.body?{"Content-Type":"application/json"}:{})}});if(!r.ok)throw Error("GitHub 请求失败："+r.status+"；请检查令牌权限或网络");return r.json()}
 const bundles=new Map();
 function bundle(archive=false){
- const file=archive===255?"plan-history255.json":archive===254?"plan-history254.json":archive===253?"plan-history253.json":archive===251?"plan-history251.json":archive===23?"plan-history23.json":archive===22?"plan-history22.json":archive===20?"plan-history20.json":archive===19?"plan-history19.json":archive===18?"plan-history18.json":archive?"plan-history.json":"plan-snapshot.json";
- if(!bundles.has(file))bundles.set(file,fetch("./"+file+(archive===255?"?v=2.5.5":archive===254?"?v=2.5.4":archive===253?"?v=2.5.3":archive===251?"?v=2.5.1":archive?"?v=2.4":"?v=2.5.6"),{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("计划未能加载，请刷新重试");return r.json()}).catch(e=>{bundles.delete(file);throw e}));
+ const file=archive===256?"plan-history256.json":archive===255?"plan-history255.json":archive===254?"plan-history254.json":archive===253?"plan-history253.json":archive===251?"plan-history251.json":archive===23?"plan-history23.json":archive===22?"plan-history22.json":archive===20?"plan-history20.json":archive===19?"plan-history19.json":archive===18?"plan-history18.json":archive?"plan-history.json":"plan-snapshot.json";
+ if(!bundles.has(file))bundles.set(file,fetch("./"+file+(archive===256?"?v=2.5.6":archive===255?"?v=2.5.5":archive===254?"?v=2.5.4":archive===253?"?v=2.5.3":archive===251?"?v=2.5.1":archive?"?v=2.4":"?v=2.5.7"),{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("计划未能加载，请刷新重试");return r.json()}).catch(e=>{bundles.delete(file);throw e}));
  return bundles.get(file);
 }
 async function readPlan(p,g){
- const archive=isArchive(g),f=(await bundle(archive255(g)?255:archive254(g)?254:archive253(g)?253:archive251(g)?251:archive23(g)?23:archive22(g)?22:archive20(g)?20:archive19(g)?19:archive18(g)?18:archive))[p];
+ const archive=isArchive(g),f=(await bundle(archive256(g)?256:archive255(g)?255:archive254(g)?254:archive253(g)?253:archive251(g)?251:archive23(g)?23:archive22(g)?22:archive20(g)?20:archive19(g)?19:archive18(g)?18:archive))[p];
  if(!f)throw Error("未找到计划");
- return {...f,source:archive?"历史记录计划":g===specialGroup?"2027-01-01 临时居家计划":"V2.5.6 训练安排"};
+ return {...f,source:archive?"历史记录计划":g===specialGroup?"2027-01-01 临时居家计划":"V2.5.7 训练安排"};
 }
 async function readText(p){const f=await gh("/contents/"+p.split("/").map(encodeURIComponent).join("/")+"?ref=main");return {text:decode(f.content),sha:f.sha}}
 function category(e){return make("p",e.role+" · "+e.muscle,"category"+(e.role==="独立核心"||e.optional?" core":""))}
@@ -245,7 +248,7 @@ function image(u,host,epoch,valid=()=>epoch===run,name="动作"){if(!valid())ret
  }else host.append(im)}
 // Only the current Tuesday guide uses four labelled, mobile-readable sections.
 function appendTips(host,e,group){
- const parts=(revised255(group)||group==="D3"||archive255(group)||archive251(group)||archive254(group))?e.tip.split("｜"):[];
+ const parts=(revised255(group)||group==="D3"||archive256(group)||archive255(group)||archive251(group)||archive254(group))?e.tip.split("｜"):[];
  if(parts.length!==4||!parts.every((part,i)=>part.startsWith(["准备：","动作：","发力：","常见错误："][i]))){host.append(make("p",e.tip));return}
  for(const part of parts){
   const sep=part.indexOf("："),p=make("p",null,"action-tip");
@@ -351,8 +354,9 @@ priorKeys["D3v253"]="D3v23";
 // Freeze V2.5.4 exercise order and set counts for four revised days. The other three retain their keys.
 Object.assign(priorKeys,{D1v254:"D1v24",D2v254:"D2v252",D4v254:"D4v24",D5v254:"D5v23"});
 priorKeys["D3v255"]="D3v254";
-const storageGroup=g=>priorKeys[g]||(revised255(g)?g+"v255":g==="D3"?g+"v256":v24Groups.includes(g)?g+"v24":gymGroups.includes(g)?g+"v23":weekGroups.includes(g)?g+"v19":g);
-const displayGroup=g=>Object.keys(priorKeys).find(k=>priorKeys[k]===g)||g.replace(/v(?:19|20|22|23|24|252|254|255|256)$/,"");
+priorKeys["D3v256"]="D3v256";
+const storageGroup=g=>priorKeys[g]||(revised255(g)?g+"v255":g==="D3"?g+"v257":v24Groups.includes(g)?g+"v24":gymGroups.includes(g)?g+"v23":weekGroups.includes(g)?g+"v19":g);
+const displayGroup=g=>Object.keys(priorKeys).find(k=>priorKeys[k]===g)||g.replace(/v(?:19|20|22|23|24|252|254|255|256|257)$/,"");
 const localKey=()=>prefix+[$("day").value,storageGroup(plan.group),$("phaseLabel").hidden?"3":$("phase").value].join(":");
 const fields=()=>Array.from(document.querySelectorAll("#exercises input,#exercises select,#feedback select,#note"));
 const signature=()=>JSON.stringify(rows.map(r=>[r.e.name,r.e.target,r.sets.length,r.e.weighted]));
@@ -387,16 +391,16 @@ function restore(){
 function showPriorDay(){
  document.getElementById("priorDayNotice")?.remove();
  if(!plan||(!revised255(plan.group)&&plan.group!=="D3"))return;
- const oldGroup=plan.group==="D3"?"D3v255":plan.group+"v254", date=$("day").value;
+ const oldGroups=plan.group==="D3"?["D3v256","D3v255"]:[plan.group+"v254"], date=$("day").value;
  const available=[];
- for(const stage of ["3","4"]){try{
+ for(const oldGroup of oldGroups)for(const stage of ["3","4"]){try{
   const raw=localStorage.getItem(prefix+[date,priorKeys[oldGroup],stage].join(":"));
-  if(raw!==null&&recordShape(JSON.parse(raw)))available.push(stage);
+  if(raw!==null&&recordShape(JSON.parse(raw)))available.push({oldGroup,stage});
  }catch{}}
  if(!available.length)return;
  const box=make("div",null,"notice");box.id="priorDayNotice";
  box.append(make("p","该日期已有旧版训练记录，原样保留。当前新版与旧版动作组次不同，分别保存，不覆盖、不错误套用。"));
- for(const stage of available){const btn=make("button","打开当天旧版记录 · "+(stage==="3"?"入门":"常规"),"secondary");btn.type="button";btn.onclick=()=>{if(dirty&&!confirm("存在未保存修改，仍要打开旧版？"))return;dirty=false;selectGroup(oldGroup);$("phase").value=stage;load();window.scrollTo(0,0)};box.append(btn)}
+ for(const {oldGroup,stage} of available){const version=oldGroup==="D3v256"?"V2.5.6":oldGroup==="D3v255"?"V2.5.4/5":"V2.5.4及以前";const btn=make("button","打开当天旧版记录 · "+version+" · "+(stage==="3"?"入门":"常规"),"secondary");btn.type="button";btn.onclick=()=>{if(dirty&&!confirm("存在未保存修改，仍要打开旧版？"))return;dirty=false;selectGroup(oldGroup);$("phase").value=stage;load();window.scrollTo(0,0)};box.append(btn)}
  $("archiveNotice").after(box)
 }
 $("local").onclick=saveLocal;
@@ -417,7 +421,7 @@ function listLocal(){
     const parts=key.split(":"),[, ,date,g,stage]=parts,group=displayGroup(g);
     const entry=JSON.parse(localStorage.getItem(key));
     if(parts.length!==5||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!["3","4"].includes(stage)||!(plans[group]||group==="R")||(group===specialGroup&&(date!==specialDate||stage!=="3"))||!recordShape(entry))throw Error();
-    const versionHint=group==="D2v251"?" · 旧版含提踵":archive254(group)?" · 旧版 V2.5.4 及以前":/v255$/.test(g)?" · 现行 V2.5.5":group==="D3v253"?" · 旧版核心10轮":g==="D3v254"?" · 旧版核心（平凳/伐木式）":g==="D3v256"?" · 现行核心（垫上/俄罗斯转体）":"";
+    const versionHint=group==="D2v251"?" · 旧版含提踵":archive254(group)?" · 旧版 V2.5.4 及以前":/v255$/.test(g)?" · 现行 V2.5.5":group==="D3v253"?" · 旧版核心10轮":g==="D3v254"?" · 旧版核心（平凳/伐木式）":g==="D3v256"?" · 旧版核心（垫上/俄罗斯转体）":g==="D3v257"?" · 现行核心（双向卷腹机）":"";
     const b=make("button",date+" · "+entry.title+versionHint,"secondary");
     b.onclick=()=>{
      if(dirty&&!confirm("放弃未保存的修改？"))return;
@@ -439,7 +443,7 @@ $("copyDraft").onclick=async()=>{try{await navigator.clipboard.writeText($("draf
 let planEpoch=0;
 function switchView(view){stopVideos();for(const [section,tab] of [["today","todayTab"],["library","planTab"],["history","historyTab"]]){$(section).hidden=section!==view;$(tab).className=section===view?"":"secondary";$(tab).setAttribute("aria-selected",String(section===view))}}
 function overviewText(host,md){let table=null;for(const line of md.split("\n")){const v=line.trim();if(!v){table=null;continue}if(v.startsWith("|")){if(/^[| :\-]+$/.test(v))continue;if(!table){table=make("div",null,"overview-table");host.append(table)}const cells=v.split("|").slice(1,-1).map(x=>x.trim());const row=make("div",null,"overview-row");cells.forEach(x=>row.append(make("span",x)));table.append(row)}else{table=null;host.append(make(v.startsWith("#")?"h3":"p",v.replace(/^#+\s*/,"")))}}}
-async function showPlan(group){stopVideos();const seq=++planEpoch,host=$("planContent");host.replaceChildren(make("p","正在读取计划…"));for(const b of document.querySelectorAll("[data-group]"))b.className="secondary";try{const p=group==="overview"?"plans/overview.md":"plans/"+plans[group];const f=await readPlan(p,group);if(seq!==planEpoch)return;host.replaceChildren();const head=make("section",null,"card");head.append(make("h2",f.text.split("\n")[0].replace(/^#\s*/,"")),make("p",f.source));const original=make("a","查看仓库原版计划");original.href="https://github.com/99881/personal-fitness/blob/"+(archive255(group)?"529a19491085b86b3fe1cd15ccb03f7adc43f9a4":archive254(group)?"bfbddbf522781823239ece01c94744647893415f":archive253(group)?"6b7ffedbfef8b24371fe5ec7370d497395679dcc":archive251(group)?"3bc765affab69526eb2fc55658f605359b776688":archive23(group)?"084de627ec28a630f2274f083c11564ae0c5ee7c":archive22(group)?"472c08464791a3722cc2d481e3f3e9fefee05d3c":archive20(group)?"c8a62fc29a48815c6f1ed70d750557cac6d66660":archive19(group)?"5302b8f86ce7a0f4597b6efa1edb15b80888de13":archive18(group)?"0622de7a265351d4c7e7c909eb1411fab9425c91":isArchive(group)?"750960ac4f70ebebd3d5494613a5b664b2a00a72":"main")+"/"+p;original.target="_blank";original.rel="noopener noreferrer";head.append(original);host.append(head);if(group==="overview"){const c=make("section",null,"card");overviewText(c,f.text.split("\n").slice(1).join("\n"));host.append(c);return}const data=parse(f.text,group,true);const top=f.text.split("\n").slice(1).filter(l=>l.trim()&&!l.startsWith("|"));const intro=top.slice(0,top.findIndex(l=>l.startsWith("## 动作图解"))<0?top.length:top.findIndex(l=>l.startsWith("## 动作图解")));if(intro.length){const c=make("section",null,"card");overviewText(c,intro.join("\n"));host.append(c)}if(group==="D6")appendVideos(head,"平路舒适快走");if(group==="D3"){coreStage(host,f.text,"热身",()=>seq===planEpoch);coreFormalHeader(host)}else if(revised255(group)){revisedStage(host,group,"warm");warmup(host,group,()=>seq===planEpoch);revisedStage(host,group,"formal")}else warmup(host,group,()=>seq===planEpoch);for(const [i,e] of data.exercises.entries()){const card=make("section",null,"card");if(e.role)card.append(category(e));card.append(make("h3",String(i+1).padStart(2,"0")+" · "+e.name),make("div",e.target,"target"));appendTips(card,e,group);card.append(make("p","组间休息："+(group==="B"?"60–120秒":e.rest)));const h=make("div",null,"images");e.images.forEach(u=>image(u,h,seq,()=>seq===planEpoch,e.name));if(weekGroups.includes(group))appendVideos(card,e.name);if(group==="D3"&&h.children.length===1)h.classList.add("wide-image");card.append(h);const note=f.text.split(/^###\s+\d+\.\s+/m)[i+1]||"";for(const l of note.split("\n")){if(l.startsWith("> "))card.append(make("p",l.slice(2)));const m=l.match(/^\[图片来源\]\((https:\/\/[^)]+)\)$/);if(m){const a=make("a","图片来源");a.href=m[1];a.target="_blank";a.rel="noopener noreferrer";card.append(a)}}host.append(card)}if(group==="D3")coreStage(host,f.text,"拉伸",()=>seq===planEpoch);else if(revised255(group))revisedStage(host,group,"cool");const btn=make("button","在选定日期使用此计划");btn.onclick=()=>{if(dirty&&!confirm("切换训练组会清空当前动作记录，继续？"))return;dirty=false;selectGroup(group);switchView("today");load();window.scrollTo(0,0)};host.append(btn)}catch(e){if(seq===planEpoch)host.replaceChildren(make("p","计划读取失败："+e.message))}}
+async function showPlan(group){stopVideos();const seq=++planEpoch,host=$("planContent");host.replaceChildren(make("p","正在读取计划…"));for(const b of document.querySelectorAll("[data-group]"))b.className="secondary";try{const p=group==="overview"?"plans/overview.md":"plans/"+plans[group];const f=await readPlan(p,group);if(seq!==planEpoch)return;host.replaceChildren();const head=make("section",null,"card");head.append(make("h2",f.text.split("\n")[0].replace(/^#\s*/,"")),make("p",f.source));const original=make("a","查看仓库原版计划");original.href="https://github.com/99881/personal-fitness/blob/"+(archive256(group)?"31c0cadc0370715d3ea03e72a95100aac7aec1c7":archive255(group)?"529a19491085b86b3fe1cd15ccb03f7adc43f9a4":archive254(group)?"bfbddbf522781823239ece01c94744647893415f":archive253(group)?"6b7ffedbfef8b24371fe5ec7370d497395679dcc":archive251(group)?"3bc765affab69526eb2fc55658f605359b776688":archive23(group)?"084de627ec28a630f2274f083c11564ae0c5ee7c":archive22(group)?"472c08464791a3722cc2d481e3f3e9fefee05d3c":archive20(group)?"c8a62fc29a48815c6f1ed70d750557cac6d66660":archive19(group)?"5302b8f86ce7a0f4597b6efa1edb15b80888de13":archive18(group)?"0622de7a265351d4c7e7c909eb1411fab9425c91":isArchive(group)?"750960ac4f70ebebd3d5494613a5b664b2a00a72":"main")+"/"+p;original.target="_blank";original.rel="noopener noreferrer";head.append(original);host.append(head);if(group==="overview"){const c=make("section",null,"card");overviewText(c,f.text.split("\n").slice(1).join("\n"));host.append(c);return}const data=parse(f.text,group,true);const top=f.text.split("\n").slice(1).filter(l=>l.trim()&&!l.startsWith("|"));const intro=top.slice(0,top.findIndex(l=>l.startsWith("## 动作图解"))<0?top.length:top.findIndex(l=>l.startsWith("## 动作图解")));if(intro.length){const c=make("section",null,"card");overviewText(c,intro.join("\n"));host.append(c)}if(group==="D6")appendVideos(head,"平路舒适快走");if(group==="D3"){coreStage(host,f.text,"热身",()=>seq===planEpoch);coreFormalHeader(host)}else if(revised255(group)){revisedStage(host,group,"warm");warmup(host,group,()=>seq===planEpoch);revisedStage(host,group,"formal")}else warmup(host,group,()=>seq===planEpoch);for(const [i,e] of data.exercises.entries()){const card=make("section",null,"card");if(e.role)card.append(category(e));card.append(make("h3",String(i+1).padStart(2,"0")+" · "+e.name),make("div",e.target,"target"));appendTips(card,e,group);card.append(make("p","组间休息："+(group==="B"?"60–120秒":e.rest)));const h=make("div",null,"images");e.images.forEach(u=>image(u,h,seq,()=>seq===planEpoch,e.name));if(weekGroups.includes(group))appendVideos(card,e.name);if(group==="D3"&&h.children.length===1)h.classList.add("wide-image");card.append(h);const note=f.text.split(/^###\s+\d+\.\s+/m)[i+1]||"";for(const l of note.split("\n")){if(l.startsWith("> "))card.append(make("p",l.slice(2)));const m=l.match(/^\[图片来源\]\((https:\/\/[^)]+)\)$/);if(m){const a=make("a","图片来源");a.href=m[1];a.target="_blank";a.rel="noopener noreferrer";card.append(a)}}host.append(card)}if(group==="D3")coreStage(host,f.text,"拉伸",()=>seq===planEpoch);else if(revised255(group))revisedStage(host,group,"cool");const btn=make("button","在选定日期使用此计划");btn.onclick=()=>{if(dirty&&!confirm("切换训练组会清空当前动作记录，继续？"))return;dirty=false;selectGroup(group);switchView("today");load();window.scrollTo(0,0)};host.append(btn)}catch(e){if(seq===planEpoch)host.replaceChildren(make("p","计划读取失败："+e.message))}}
 async function showWeek(){stopVideos();
  const seq=++planEpoch,host=$("planContent");host.replaceChildren(make("p","正在读取本周计划…"));
  try{
