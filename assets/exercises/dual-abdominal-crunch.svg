@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="520" viewBox="0 0 1100 520" role="img" aria-labelledby="title desc">
+ <title id="title">坐姿双向卷腹机：上下两端协同收拢</title>
+ <desc id="desc">两阶段侧面轨迹示意。起始坐稳、腰垫贴合、手握上方把手、小腿按机身图示靠在滚垫后；呼气用腹部带动上身卷下、膝部轻抬，手腿引导，控制回程。现场机型与安全设置由教练确认。</desc>
+ <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#d46b35" stroke-width="1.6"/></marker></defs>
+ <rect width="1100" height="520" rx="24" fill="#eff6f4"/>
+ <g font-family="sans-serif" fill="#173c34">
+ <text x="35" y="47" font-size="27">坐姿双向卷腹机 · 正向卷腹</text>
+ <text x="35" y="81" font-size="18">先熟悉座椅、握把和滚垫；空机也可能有起始阻力</text>
+ <line x1="550" y1="110" x2="550" y2="405" stroke="#c9ddd5"/>
+ <g transform="translate(18 0)">
+  <text x="34" y="133" font-size="21">① 坐稳起始 · 不过度后仰</text>
+  <path d="M64 385 H477 M134 384 V193 H218 M218 298 H314 M260 298 V384 M314 298 L378 365" fill="none" stroke="#87a69b" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M143 241 L198 241 M218 295 H290" stroke="#52796c" stroke-width="20" stroke-linecap="round"/>
+  <path d="M239 286 L219 204" stroke="#267d70" stroke-width="26" stroke-linecap="round"/>
+  <circle cx="214" cy="166" r="21" fill="#173c49"/>
+  <path d="M225 211 L272 233 L278 179 M240 286 L330 289 L360 356 L388 356" fill="none" stroke="#173c49" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M236 294 L319 300 L349 358" fill="none" stroke="#688d82" stroke-width="9" stroke-linecap="round"/>
+  <path d="M258 178 H298 M345 333 L376 333" fill="none" stroke="#d46b35" stroke-width="14" stroke-linecap="round"/>
+  <text x="46" y="206" font-size="17">腰垫贴合</text>
+  <path d="M119 211 L160 239" fill="none" stroke="#688d82" stroke-width="2"/>
+  <text x="315" y="185" font-size="17">手握把手</text>
+  <text x="371" y="305" font-size="17">小腿滚垫</text>
+ </g>
+ <g transform="translate(564 0)">
+  <text x="31" y="133" font-size="21">② 呼气收拢 · 腹部主动发力</text>
+  <path d="M50 385 H480 M122 384 V193 H209 M209 298 H305 M251 298 V384 M305 298 L368 365" fill="none" stroke="#87a69b" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M133 241 L188 241 M208 295 H280" stroke="#52796c" stroke-width="20" stroke-linecap="round"/>
+  <path d="M229 286 Q235 246 270 226" fill="none" stroke="#267d70" stroke-width="26" stroke-linecap="round"/>
+  <circle cx="294" cy="198" r="21" fill="#173c49"/>
+  <path d="M273 231 L310 255 L330 223 M229 286 L304 251 L372 301 L397 301" fill="none" stroke="#173c49" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M225 294 L297 263 L363 307" fill="none" stroke="#688d82" stroke-width="9" stroke-linecap="round"/>
+  <path d="M313 221 H349 M349 285 L383 285" fill="none" stroke="#d46b35" stroke-width="14" stroke-linecap="round"/>
+  <path d="M248 159 Q336 164 352 215 M408 348 Q425 301 382 269" fill="none" stroke="#d46b35" stroke-width="3.5" marker-end="url(#arrow)"/>
+  <text x="354" y="178" font-size="17">上身卷下</text>
+  <text x="405" y="278" font-size="17">膝部抬起</text>
+  <text x="158" y="344" font-size="18" fill="#267d70">手腿引导，不猛拉猛顶</text>
+ </g>
+ <text x="35" y="440" font-size="20">呼气收拢 → 短暂停顿 → 回程慢放2–3秒；留3–4次余力熟悉动作</text>
+ <text x="35" y="476" font-size="18">只做正向、舒适幅度；初次不转座练侧腹，腰背或膝不适停止</text>
+ <text x="35" y="507" font-size="15" fill="#536f63">原创轨迹示意，非精确机型图；请结合制造商演示与现场教练指导</text>
+ </g>
+</svg>
