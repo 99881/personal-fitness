@@ -212,14 +212,14 @@ function daily(md,g,preview,recordStage=null){
  }
  return {title:md.split("\n")[0].slice(2),group:g,exercises};
 }
-let token="", plan=null, rows=[], run=0, dirty=false, busy=false, timers=[], urls=[];
+let token="", plan=null, rows=[], run=0, dirty=false, busy=false, editRevision=0, timers=[], urls=[];
 function status(s){
  const el=$("status");el.textContent=s;
  if(s)el.scrollIntoView({block:"nearest"});
 }
 const make=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 function decode(s){return new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,"")),c=>c.charCodeAt(0)))}
-async function gh(path,opt={}){if(opt.method&&opt.method!=="GET"&&!token)throw Error("写入需要授权");const r=await fetch(API+path,{signal:AbortSignal.timeout(15000),...opt,cache:"no-store",headers:{Accept:"application/vnd.github+json",...(token?{Authorization:"Bearer "+token}:{}),...(opt.body?{"Content-Type":"application/json"}:{})}});if(!r.ok)throw Error("GitHub 请求失败："+r.status+"；请检查令牌权限或网络");return r.json()}
+async function gh(path,opt={}){if(opt.method&&opt.method!=="GET"&&!token)throw Error("写入需要授权");const r=await fetch(API+path,{signal:AbortSignal.timeout(15000),...opt,cache:"no-store",headers:{Accept:"application/vnd.github+json",...(token?{Authorization:"Bearer "+token}:{}),...(opt.body?{"Content-Type":"application/json"}:{})}});if(!r.ok){const hint=r.status===401?"当前授权无效，可清除授权后复制给助手补交":r.status===403||r.status===429?"请求受限或权限不足，可先保存到本机并复制给助手补交":"请求未完成，请检查网络；本机记录保留";throw Error("GitHub 请求失败："+r.status+"；"+hint)}return r.json()}
 const bundles=new Map();
 function bundle(archive=false){
  const file=archive===257?"plan-history257.json":archive===256?"plan-history256.json":archive===255?"plan-history255.json":archive===254?"plan-history254.json":archive===253?"plan-history253.json":archive===251?"plan-history251.json":archive===23?"plan-history23.json":archive===22?"plan-history22.json":archive===20?"plan-history20.json":archive===19?"plan-history19.json":archive===18?"plan-history18.json":archive?"plan-history.json":"plan-snapshot.json";
@@ -229,7 +229,7 @@ function bundle(archive=false){
 async function readPlan(p,g){
  const archive=isArchive(g),f=(await bundle(archive257(g)?257:archive256(g)?256:archive255(g)?255:archive254(g)?254:archive253(g)?253:archive251(g)?251:archive23(g)?23:archive22(g)?22:archive20(g)?20:archive19(g)?19:archive18(g)?18:archive))[p];
  if(!f)throw Error("未找到计划");
- return {...f,source:archive?"历史记录计划":g===specialGroup?"2027-01-01 临时居家计划":"V2.5.9 训练安排"};
+ return {...f,source:archive?"历史记录计划":g===specialGroup?"2027-01-01 临时居家计划":"V2.5.10 训练安排"};
 }
 async function readText(p){const f=await gh("/contents/"+p.split("/").map(encodeURIComponent).join("/")+"?ref=main");return {text:decode(f.content),sha:f.sha}}
 function category(e){return make("p",e.role+" · "+e.muscle,"category"+(e.role==="独立核心"||e.optional?" core":""))}
@@ -420,7 +420,7 @@ function showPriorDay(){
 $("local").onclick=saveLocal;
 for(const event of ["input","change"])$("today").addEventListener(event,e=>{
  if(!e.target.matches("#exercises input,#exercises select,#feedback select,#note"))return;
- $("draft").hidden=true;if(!busy&&plan)$("submit").disabled=false;
+ editRevision++;$("draft").hidden=true;if(!busy&&plan)$("submit").disabled=false;
  saveLocal()
 });
 function recordShape(entry){
@@ -433,20 +433,23 @@ function localRecordMeta(key,entry){
  return {date,rawGroup,group,stage};
 }
 async function decodeLocalRecord(key){
- const entry=JSON.parse(localStorage.getItem(key)),meta=localRecordMeta(key,entry),{date,group,stage,rawGroup}=meta;
+ const raw=localStorage.getItem(key),entry=JSON.parse(raw),meta=localRecordMeta(key,entry),{date,group,stage,rawGroup}=meta;
  const f=group==="R"?{sha:null}:await readPlan("plans/"+plans[group],group);
  const data=group==="R"?{title:entry.title,exercises:[]}:parse(f.text,group,false,stage);
  const sig=JSON.stringify(data.exercises.map(e=>[e.name,e.target,e.sets*(e.bilateral?2:1),e.weighted]));
  if(entry.signature!==sig)throw Error(date+"：动作版本或组次不匹配，请先打开该条原记录检查");
- let cursor=0;
+ let cursor=0;const pending=[];
  const stringValue=()=>{const v=entry.values[cursor++];if(typeof v!=="string")throw Error(date+"：保存字段不完整");return v};
  const exercises=data.exercises.map(e=>{
   const sets=[];
   for(const side of e.bilateral?["左","右"]:[""])for(let index=1;index<=e.sets;index++){
-   const weight=e.weighted?stringValue():null,actualText=stringValue(),done=entry.values[cursor++];
+   const weight=e.weighted?stringValue():null,actualText=stringValue(),valueIndex=cursor,done=entry.values[cursor++];
    if(typeof done!=="boolean")throw Error(date+"：勾选字段不完整");
-   if(!done)continue;
    const actual=Number(actualText),weightKg=weight===null||weight.trim()===""?null:Number(weight);
+   if(!done){
+    if(actualText.trim()!==""&&Number.isInteger(actual)&&actual>=1&&actual<=3600&&(weightKg===null||Number.isFinite(weightKg)&&weightKg>=0&&weightKg<=1000))pending.push({valueIndex,name:e.name,side,index,actual,unit:e.unit,weightKg});
+    continue;
+   }
    if(!Number.isInteger(actual)||actual<1||actual>3600||weightKg!==null&&(!Number.isFinite(weightKg)||weightKg<0||weightKg>1000))throw Error(date+"：已勾选组的实际次数或重量无效");
    sets.push({side,index,actual,...(e.weighted?{weightKg}:{})});
   }
@@ -455,18 +458,24 @@ async function decodeLocalRecord(key){
  });
  // Seven body-feedback fields and one note are validated, never included in the public payload.
  if(entry.values.length-cursor!==8||entry.values.slice(cursor).some(v=>typeof v!=="string"))throw Error(date+"：身体反馈字段不匹配，请先查看原记录");
- if(data.exercises.length&&!exercises.some(e=>e.sets.length))throw Error(date+"：没有已勾选的完成组，请先核对该条记录");
+ if(data.exercises.length&&!exercises.some(e=>e.sets.length)){
+  const problem=Error(date+"：补交日期已选中，但该日没有勾选“已完成”的组次");
+  Object.assign(problem,{code:"NO_COMPLETED_SETS",key,raw,date,pending});throw problem;
+ }
  return {schema:1,date,group,plan:data.title,planSha:f.sha||null,planVersion:rawGroup,stage:hasPhase(group)?stage==="3"?"入门原记录":"常规":"固定组数",exercises};
 }
 async function buildLocalBatch(keys){
  if(!keys.length)throw Error("请先勾选要补交的本机记录");
  const records=await Promise.all([...new Set(keys)].map(decodeLocalRecord));
+ return packageLocalRecords(records);
+}
+function packageLocalRecords(records){
  records.sort((a,b)=>a.date.localeCompare(b.date)||a.group.localeCompare(b.group)||a.stage.localeCompare(b.stage));
  const first=records[0].date,last=records.at(-1).date;
  const title="[训练打卡] 补交 "+first+(first===last?"":"～"+last)+"（"+records.length+"条）";
  const fence=String.fromCharCode(96).repeat(3);
  const payload={schema:2,kind:"training-log-batch",submittedAt:new Date().toISOString(),records};
- return {title,body:"手机端批量补交训练记录（仅已勾选组；身体反馈、感受和备注留在本机）\n\n"+fence+"json\n"+JSON.stringify(payload)+"\n"+fence,count:records.length};
+ return {title,body:"手机端批量补交训练记录（仅已勾选组；身体反馈、感受和备注留在本机）\n\n"+fence+"json\n"+JSON.stringify(payload)+"\n"+fence,count:records.length,records};
 }
 function updateBatchControls(){
  const count=localBatchChoices.filter(c=>c.checked).length;
@@ -476,16 +485,83 @@ function updateBatchControls(){
  localBatchChoices.forEach(c=>c.disabled=batchBusy);
 }
 function resetBatchDraft(){batchSubmitted=false;$("batchDraft").hidden=true;$("batchDraft").replaceChildren();$("batchStatus").textContent="";updateBatchControls()}
+function assistantSubmissionText(body){return "请将以下训练记录补交到 https://github.com/99881/personal-fitness ，先核对重复，保留原始数据。\n\n"+body}
+function submittedRecordKey(record){
+ try{
+  if(typeof record.date!=="string"||!Array.isArray(record.exercises))return null;
+  return JSON.stringify([record.date,record.planSha||record.plan,record.exercises.map(e=>[e.name,e.target,e.unit,e.sets.map(s=>[s.side||"",s.index,s.actual,s.weightKg??null]).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:a[1]-b[1])])]);
+ }catch{return null}
+}
+function issueTrainingRecords(issue){
+ if(issue.pull_request||issue.user?.login!=="99881"||!issue.title?.startsWith("[训练打卡]"))return [];
+ const records=[];
+ for(const match of (issue.body||"").matchAll(/```json\s*([\s\S]*?)```/g)){try{const data=JSON.parse(match[1]);if(data.kind==="training-log-batch"&&Array.isArray(data.records))records.push(...data.records);else if(data.date&&data.exercises)records.push(data)}catch{}}
+ return records;
+}
+async function excludeSubmittedRecords(records){
+ try{
+  const found=new Map();let page=1,issues;
+  do{
+   issues=await gh("/issues?state=all&creator=99881&sort=created&direction=desc&per_page=100&page="+page++,{signal:AbortSignal.timeout(4000)});
+   if(!Array.isArray(issues))throw Error("历史记录响应异常");
+   for(const issue of issues)for(const record of issueTrainingRecords(issue)){const key=submittedRecordKey(record);if(key)found.set(key,issue)}
+  }while(issues.length===100);
+  const pending=[],existing=[];
+  for(const record of records){const issue=found.get(submittedRecordKey(record));if(issue)existing.push({record,issue});else pending.push(record)}
+  return {records:pending,existing,warning:""};
+ }catch{return {records,existing:[],warning:"暂未能联网核对重复记录，请在最终提交前检查 GitHub 历史。"}}
+}
+function appendExistingLinks(host,existing){
+ const seen=new Set();
+ for(const {issue} of existing){if(seen.has(issue.html_url))continue;seen.add(issue.html_url);const a=make("a","查看已提交记录 #"+issue.number);a.href=issue.html_url;a.target="_blank";a.rel="noopener noreferrer";host.append(" ",a)}
+}
 function showBatchDraft(title,body){
  const host=$("batchDraft"),url=new URL("https://github.com/99881/personal-fitness/issues/new");
  url.searchParams.set("title",title);url.searchParams.set("body",body);
  const long=url.href.length>6000;if(long)url.searchParams.delete("body");
- const titleField=make("input"),bodyField=make("textarea"),copy=make("button",long?"① 复制记录正文":"复制正文","secondary"),link=make("a",long?"② 打开 GitHub，粘贴正文后提交":"打开 GitHub 确认提交（无需 Token）");
+ const copyAssistant=make("button","复制给助手补交（无需 Token）"),self=make("details"),titleField=make("input"),bodyField=make("textarea"),copy=make("button","复制正文（自行提交用）","secondary"),link=make("a",long?"打开 GitHub，粘贴正文后提交":"打开 GitHub 确认提交（无需 Token）");
+ copyAssistant.type="button";copyAssistant.onclick=async()=>{try{await navigator.clipboard.writeText(assistantSubmissionText(body));$("batchStatus").textContent="已复制，请粘贴发送到当前对话，助手可以代交；目前尚未提交到 GitHub。"}catch{self.open=true;bodyField.focus();bodyField.select();$("batchStatus").textContent="请手动复制选中的正文，发给助手补交。"}};
  titleField.value=title;titleField.readOnly=true;titleField.setAttribute("aria-label","合并补交标题");
  bodyField.value=body;bodyField.readOnly=true;bodyField.rows=7;bodyField.setAttribute("aria-label","合并补交正文");
  copy.type="button";copy.onclick=async()=>{try{await navigator.clipboard.writeText(body);$("batchStatus").textContent="正文已复制；请在 GitHub 中完成提交。"}catch{bodyField.focus();bodyField.select();$("batchStatus").textContent="请手动复制已选中的正文，再打开 GitHub 提交。"}};
  link.href=url.href;link.target="_blank";link.rel="noopener noreferrer";
- host.replaceChildren(make("h3","合并补交草稿"),make("p",long?"记录较长：复制正文，打开 GitHub 后粘贴并点提交。若尚未登录，先登录 GitHub；无需填写 Token。":"无需填写 Token；打开 GitHub 后确认记录并点提交。若尚未登录，先登录 GitHub。"),titleField,bodyField,copy,make("p","尚未提交到仓库。"),link);
+ self.append(make("summary","自行提交到 GitHub（可选）"),make("p",long?"记录较长：复制正文，打开 GitHub 后粘贴并点提交。":"打开 GitHub 后确认记录并点提交。"),titleField,bodyField,copy,link);
+ host.replaceChildren(make("h3","补交草稿已整理"),make("p","复制后粘贴发送到当前对话，助手可代交；也可展开下方选项自行提交。生成或复制草稿都还没有入库。"),copyAssistant,self);
+ host.hidden=false;host.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function openLocalRecord(key){
+ if(dirty&&!confirm("放弃未保存的修改？"))return;
+ try{
+  const entry=JSON.parse(localStorage.getItem(key)),{date,group,stage}=localRecordMeta(key,entry);
+  dirty=false;$("day").value=date;selectGroup(group,stage);switchView("today");load();window.scrollTo(0,0);
+ }catch(e){$("batchStatus").textContent=e.message}
+}
+function confirmPendingCompletion(problem){
+ if(problem.code!=="NO_COMPLETED_SETS"||!problem.pending.length)throw Error("没有可补记的实际组次");
+ if(localStorage.getItem(problem.key)!==problem.raw)throw Error("该记录已发生变化，请重新点“合并补交”核对");
+ const entry=JSON.parse(problem.raw);
+ for(const set of problem.pending){if(entry.values[set.valueIndex]!==false)throw Error("原勾选状态已变化，请重新核对");entry.values[set.valueIndex]=true}
+ // Keep an original copy before the user's explicit completion confirmation is saved.
+ localStorage.setItem("fitness:completion-backup:"+problem.key+":"+Date.now(),problem.raw);
+ localStorage.setItem(problem.key,JSON.stringify(entry));
+}
+function showBatchRecordProblem(problem,keys){
+ const host=$("batchDraft"),open=make("button","查看并核对这天的记录","secondary");open.type="button";open.onclick=()=>openLocalRecord(problem.key);
+ host.replaceChildren(make("h3",problem.date+" · 需要核对完成状态"),make("p","你已选中补交日期；这里检查的是当天每一组的“已完成”勾选。"));
+ if(problem.pending.length){
+  host.append(make("p","找到 "+problem.pending.length+" 组已填写的有效实际量，但还没勾选完成。请核对下列组次后再补记。"));
+  const details=make("details"),list=make("ul");details.append(make("summary","查看已填写的 "+problem.pending.length+" 组"));
+  for(const set of problem.pending)list.append(make("li",set.name+(set.side?" · "+set.side:"")+" · 第"+set.index+"组："+set.actual+set.unit+(set.weightKg===null?"":"，"+set.weightKg+" kg")));
+  details.append(list);host.append(details);
+  const mark=make("button","确认这 "+problem.pending.length+" 组确实完成并补记");mark.type="button";
+  mark.onclick=()=>{
+   if(!confirm("确认 "+problem.date+" 上面列出的 "+problem.pending.length+" 组确实已完成？只为这些已填写有效实际量的组补上完成勾选，其他组保留原样。"))return;
+   try{confirmPendingCompletion(problem);resetBatchDraft();return submitLocalBatch()}catch(e){$("batchStatus").textContent=e.message+"；原记录仍可查看。"}
+  };host.append(mark);
+ }else host.append(make("p","没有可直接补记的有效实际组次。输入框里的灰色建议次数不算实际填写，请打开原记录核对。"));
+ host.append(open);
+ const remaining=keys.filter(k=>k!==problem.key);
+ if(remaining.length){const skip=make("button","跳过这条，补交其余 "+remaining.length+" 条","secondary");skip.type="button";skip.onclick=()=>{localBatchChoices.forEach(c=>{if(c.dataset.key===problem.key)c.checked=false});resetBatchDraft();return submitLocalBatch()};host.append(skip)}
  host.hidden=false;host.scrollIntoView({behavior:"smooth",block:"start"});
 }
 async function submitLocalBatch(){
@@ -493,20 +569,28 @@ async function submitLocalBatch(){
  const keys=localBatchChoices.filter(c=>c.checked).map(c=>c.dataset.key);
  batchBusy=true;updateBatchControls();$("batchStatus").textContent="正在整理所选记录…";$("batchDraft").hidden=true;
  try{
-  const batch=await buildLocalBatch(keys);
-  if(!token){showBatchDraft(batch.title,batch.body);$("batchStatus").textContent="已生成 "+batch.count+" 条记录的合并草稿，尚未提交。";return}
+  let batch=await buildLocalBatch(keys);
+  $("batchStatus").textContent="正在核对是否已经补交…";
+  const checked=await excludeSubmittedRecords(batch.records),skipped=checked.existing.length?"已跳过 "+checked.existing.length+" 条完全相同的已提交记录。":"";
+  if(!checked.records.length){batchSubmitted=true;$("batchStatus").textContent="所选 "+batch.count+" 条记录已在 GitHub，无需重复补交。";appendExistingLinks($("batchStatus"),checked.existing);return}
+  if(checked.existing.length)batch=packageLocalRecords(checked.records);
+  if(!token){showBatchDraft(batch.title,batch.body);$("batchStatus").textContent=skipped+"已生成 "+batch.count+" 条记录的合并草稿，尚未提交。"+checked.warning;appendExistingLinks($("batchStatus"),checked.existing);return}
   if(!confirm("将公开补交所选 "+batch.count+" 条训练记录，合并为一个 GitHub Issue。仅含日期、动作、已勾选组次和重量。继续？")){$("batchStatus").textContent="已取消，原记录保留。";return}
   $("batchStatus").textContent="正在提交到 GitHub…";
   const issue=await gh("/issues",{method:"POST",body:JSON.stringify({title:batch.title,body:batch.body})});
   batchSubmitted=true;const link=make("a","查看 GitHub 原记录");link.href=issue.html_url;link.target="_blank";link.rel="noopener noreferrer";
-  $("batchStatus").textContent="已补交 "+batch.count+" 条记录至 GitHub Issue #"+issue.number+" ";$("batchStatus").append(link);
- }catch(e){$("batchStatus").textContent=e.message+"；原本机记录保留。若提交时网络中断，请先检查 GitHub 历史再重试。"}
+  $("batchStatus").textContent=skipped+"已补交 "+batch.count+" 条记录至 GitHub Issue #"+issue.number+" ";$("batchStatus").append(link);
+ }catch(e){
+  $("batchStatus").textContent=e.message+(e.code==="NO_COMPLETED_SETS"?"。请在下面核对、补记或跳过。":"；原本机记录保留。若提交时网络中断，请先检查 GitHub 历史再重试。");
+  if(e.code==="NO_COMPLETED_SETS")showBatchRecordProblem(e,keys);
+ }
  finally{batchBusy=false;updateBatchControls()}
 }
 $("batchAll").onclick=()=>{localBatchChoices.forEach(c=>c.checked=true);resetBatchDraft()};
 $("batchClear").onclick=()=>{localBatchChoices.forEach(c=>c.checked=false);resetBatchDraft()};
 $("batchSubmit").onclick=submitLocalBatch;
 function listLocal(){
+ const selected=new Set(localBatchChoices.filter(c=>c.checked).map(c=>c.dataset.key));
  const host=$("localList");host.replaceChildren();localBatchChoices=[];resetBatchDraft();
  try{
   let skipped=0;
@@ -517,11 +601,8 @@ function listLocal(){
     if(parts.length!==5||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!["3","4"].includes(stage)||!(plans[group]||group==="R")||(group===specialGroup&&(date!==specialDate||stage!=="3"))||!recordShape(entry))throw Error();
     const versionHint=group==="D2v251"?" · 旧版含提踵":archive254(group)?" · 旧版 V2.5.4 及以前":/v255$/.test(g)?" · 现行 V2.5.5":group==="D3v253"?" · 旧版核心10轮":g==="D3v254"?" · 旧版核心（平凳/伐木式）":g==="D3v256"?" · 旧版核心（垫上/俄罗斯转体）":g==="D3v257"?" · 旧版核心（双向卷腹机）":g==="D3v258"?" · 现行六动作核心":"";
     const b=make("button",date+" · "+entry.title+versionHint+(hasPhase(group)&&stage==="3"?" · 原入门记录":""),"secondary");
-    b.onclick=()=>{
-     if(dirty&&!confirm("放弃未保存的修改？"))return;
-     dirty=false;$("day").value=date;selectGroup(group,stage);switchView("today");load();window.scrollTo(0,0)
-    };
-    const choice=make("input"),row=make("div",null,"localRecordRow");choice.type="checkbox";choice.dataset.key=key;choice.setAttribute("aria-label","选择补交 "+date+" "+entry.title+(hasPhase(group)&&stage==="3"?" 原入门记录":""));choice.onchange=resetBatchDraft;localBatchChoices.push(choice);row.append(choice,b);host.append(row)
+    b.onclick=()=>openLocalRecord(key);
+    const choice=make("input"),row=make("div",null,"localRecordRow");choice.type="checkbox";choice.checked=selected.has(key);choice.dataset.key=key;choice.setAttribute("aria-label","选择补交 "+date+" "+entry.title+(hasPhase(group)&&stage==="3"?" 原入门记录":""));choice.onchange=resetBatchDraft;localBatchChoices.push(choice);row.append(choice,b);host.append(row)
    }catch{skipped++}
   }
   if(!host.children.length)host.append(make("p","暂无可显示的本机记录"));
@@ -531,8 +612,35 @@ function listLocal(){
 }
 $("todayTab").onclick=()=>switchView("today");
 $("historyTab").onclick=async()=>{switchView("history");listLocal();const host=$("historyList");host.replaceChildren(make("p","读取中…"));try{const data=await gh("/issues?state=all&creator=99881&sort=created&direction=desc&per_page=100");host.replaceChildren();for(const i of data.filter(x=>!x.pull_request&&x.user?.login==="99881"&&x.title.startsWith("[训练打卡]"))){const d=make("details"),s=make("summary",i.title+" #"+i.number),p=make("pre",i.body||""),a=make("a","GitHub 原记录");a.href=i.html_url;d.append(s,p,a);host.append(d)}if(!host.children.length)host.append(make("p","暂无手机打卡"))}catch(e){host.replaceChildren(make("p",e.message))}};
-$("submit").onclick=async()=>{if(busy||!plan)return;const date=$("day").value;if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){status("请选择日期");return}const exercises=rows.map(r=>({name:r.e.name,target:r.e.target,unit:r.e.unit,sets:r.sets.filter(s=>s.done).map(s=>({side:s.side,index:s.index,actual:s.actual,...(r.e.weighted?{weightKg:s.weightKg}:{})}))}));if(exercises.some(r=>r.sets.some(s=>!Number.isInteger(s.actual)||s.actual<1||s.actual>3600))){status("实际完成量无效");return}if(rows.length&&!["D7"].includes(plan.group)&&!exercises.some(e=>e.sets.length)){status("尚未勾选完成的组，请先勾选，或仅保存到本机。");return}if(!confirm("准备提交 "+date+" "+plan.group+" 组？训练记录将公开；未勾选的组不计入完成。"))return;const rec={schema:1,date,group:plan.group,plan:plan.title,planSha:plan.sha||null,exercises,createdAt:new Date().toISOString()};const title="[训练打卡] "+date+" "+plan.group;const fence=String.fromCharCode(96).repeat(3);const body="手机端训练记录\n\n"+fence+"json\n"+JSON.stringify(rec)+"\n"+fence;if(!token){const url=new URL("https://github.com/99881/personal-fitness/issues/new");url.searchParams.set("title",title);url.searchParams.set("body",body);const draft=$("draft");draft.hidden=false;$("draftTitle").value=title;$("draftBody").value=body;const link=$("draftLink");if(url.href.length>6000){url.searchParams.delete("body");$("draftHint").textContent="记录较长，请复制正文，打开 GitHub 后粘贴并提交。"}else{$("draftHint").textContent="打开 GitHub 后检查预填记录，点击 Submit new issue。尚未保存到仓库。"}link.href=url.href;status("已生成提交草稿，尚未提交。");draft.scrollIntoView({behavior:"smooth",block:"start"});return}busy=true;status("正在提交到 GitHub…");$("submit").disabled=true;try{const i=await gh("/issues",{method:"POST",body:JSON.stringify({title,body})});status("已保存至 GitHub Issue #"+i.number);const a=make("a","查看记录");a.href=i.html_url;$("status").append(" ",a);$("submit").disabled=true}catch(e){status(e.message+"；请先检查 GitHub 历史，确认未提交后再重试");$("submit").disabled=false}finally{busy=false}};
+$("submit").onclick=async()=>{
+ if(busy||!plan)return;
+ const date=$("day").value;if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){status("请选择日期");return}
+ const exercises=rows.map(r=>({name:r.e.name,target:r.e.target,unit:r.e.unit,sets:r.sets.filter(s=>s.done).map(s=>({side:s.side,index:s.index,actual:s.actual,...(r.e.weighted?{weightKg:s.weightKg}:{})}))}));
+ if(exercises.some(e=>e.sets.some(s=>!Number.isInteger(s.actual)||s.actual<1||s.actual>3600||s.weightKg!=null&&(!Number.isFinite(s.weightKg)||s.weightKg<0||s.weightKg>1000)))){status("已勾选组的实际量或重量无效，请检查后重试。");return}
+ if(rows.length&&plan.group!=="D7"&&!exercises.some(e=>e.sets.length)){status("这天还没有勾选“已完成”的组。日期已选择，请核对每组实际量后勾选完成；灰色建议次数不算实际记录。");return}
+ const rec={schema:1,date,group:plan.group,plan:plan.title,planSha:plan.sha||null,exercises,createdAt:new Date().toISOString()},title="[训练打卡] "+date+" "+plan.group;
+ const fence=String.fromCharCode(96).repeat(3),body="手机端训练记录\n\n"+fence+"json\n"+JSON.stringify(rec)+"\n"+fence;
+ const revision=editRevision,epoch=run;let posted=false;busy=true;$("draft").hidden=true;$("submit").disabled=true;
+ try{
+  saveLocal();status("正在核对是否已提交…");
+  const checked=await excludeSubmittedRecords([rec]);
+  if(!checked.records.length){posted=true;status(date+" 的这份记录已在 GitHub，无需重复提交。");appendExistingLinks($("status"),checked.existing);return}
+  if(!token){
+   const url=new URL("https://github.com/99881/personal-fitness/issues/new");url.searchParams.set("title",title);url.searchParams.set("body",body);
+   const draft=$("draft");draft.hidden=false;$("draftTitle").value=title;$("draftBody").value=body;
+   if(url.href.length>6000)url.searchParams.delete("body");
+   $("draftHint").textContent="无需 Token：复制给助手后发送到当前对话，可由助手代交。自行提交时复制正文，打开 GitHub 确认提交。生成草稿尚未入库。";
+   $("draftLink").href=url.href;status("已生成草稿，尚未提交。"+checked.warning);draft.scrollIntoView({behavior:"smooth",block:"start"});return;
+  }
+  if(!confirm("提交 "+date+" "+rec.group+" 的已勾选组次和重量到公开 GitHub？"+checked.warning)){status("已取消提交，本机记录保留。");return}
+  status("正在提交到 GitHub…");const issue=await gh("/issues",{method:"POST",body:JSON.stringify({title,body})});posted=true;
+  status("已保存至 GitHub Issue #"+issue.number+" · "+date);const a=make("a","查看记录");a.href=issue.html_url;$("status").append(" ",a);
+ }catch(e){status(e.message+"；请先检查 GitHub 历史，确认未提交后再重试。")}
+ finally{busy=false;if(epoch===run)$("submit").disabled=posted&&revision===editRevision}
+};
 window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
+
+$("assistantCopy").onclick=async()=>{try{await navigator.clipboard.writeText(assistantSubmissionText($("draftBody").value));status("已复制，请粘贴发送到当前对话，助手可以代交；目前尚未提交到 GitHub。")}catch{$("draftBody").focus();$("draftBody").select();status("请手动复制选中的正文，发给助手补交。")}};
 
 $("copyDraft").onclick=async()=>{try{await navigator.clipboard.writeText($("draftBody").value);status("正文已复制；请在 GitHub 中提交。")}catch{$("draftBody").focus();$("draftBody").select();status("请手动复制选中的正文。")}};
 

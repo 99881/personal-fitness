@@ -1,3 +1,8 @@
+# V2.5.10 · 提交链路复查
+本次不改计划快照或原存储键。待补记仅来自原values中非空有效实际量，用户明确确认后检查raw是否仍一致，先写fitness:completion-backup:副本，再为对应false位置改true；不以placeholder或重量推定完成。错误/草稿显示在独立补交区，选择跨历史列表重绘保留。
+单日与批量核对owner创建的训练Issue（支持schema1与schema2），对日期/计划SHA/动作目标/实际组次重量做规范比较，忽略提交时间；网络失败时允许草稿、保留风险提示。草稿优先复制给助手，网页不自动发送聊天，不新增后台密钥或持久Token。单日busy在异步核重前设置，草稿无需额外写入确认，真实POST仍确认；编辑版本变化时重开提交能力。
+验证：node tests/wednesday-update.mjs、node tests/regular-default.mjs、node tests/batch-submission.mjs、node tests/single-submission.mjs；node --check web/app.js。
+
 # V2.5.9 · 默认常规，兼容原入门记录
 移除phase/phaseLabel DOM与事件。stageFor默认有分阶段历史定义的课程为4，固定课程为3；仅selectGroup显式传入已保存stage时读原组次。旧键及signature不改，同日阶段3可由历史或提示入口打开。last259只恢复显式记录上下文，旧last20不迁移为新训练默认值。无计划快照变更。批量提交从原本机key读取，按签名及字段布局验证历史版本/阶段，只输出已勾选组次及重量；7项身体反馈、动作感受和备注不公开。不改写本机记录。无Token生成预填Issue草稿（长正文手动复制），已授权时只POST一个合并Issue，成功后禁止重复点交；真实入库以GitHub成功回执为准。
 

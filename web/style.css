@@ -36,3 +36,5 @@ summary{cursor:pointer;color:#28604b;min-height:34px;padding:8px 0;font-size:14p
 
 /* Local-only selection and public batch draft. */
 .localRecordRow{display:grid;grid-template-columns:32px minmax(0,1fr);align-items:center;gap:8px;margin:8px 0}.localRecordRow input[type=checkbox]{width:24px;height:24px;margin:0;accent-color:var(--green)}#localList .localRecordRow button{margin:0;min-height:44px}#batchStatus{margin-top:8px;white-space:pre-wrap}#batchDraft{margin-top:12px}#batchDraft textarea{margin:8px 0}#batchDraft>a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+
+#batchDraft>button,#batchDraft details>button{display:block;width:100%;margin:8px 0}#batchDraft ul{padding-left:20px}#draft>button{display:block;width:100%;margin:8px 0}
