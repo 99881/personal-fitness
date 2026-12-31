@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import crypto from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const snapshot=JSON.parse(read('web/plan-snapshot.json'));
-const old=JSON.parse(read('web/plan-history255.json'));
-const previous=JSON.parse(read('web/plan-history256.json'));
+const frozen=Object.fromEntries([255,256,257].map(v=>[v,JSON.parse(read(`web/plan-history${v}.json`))]));
 const controls={phase:{value:'4'}};
 const context=vm.createContext({
  document:{getElementById:id=>controls[id]},
@@ -19,50 +19,68 @@ const source=read('web/app.js');
 vm.runInContext(source.slice(source.indexOf('const $='),source.indexOf('const today=')),context);
 vm.runInContext(source.slice(source.indexOf('const prefix='),source.indexOf('const fields=')),context);
 const api=vm.runInContext('({readPlan,daily,storageGroup,displayGroup,hasPhase,picturesFor,plans})',context);
-
-for(const key of Object.keys(old)){
- if(!['plans/gym3.md','plans/overview.md'].includes(key)) assert.deepEqual(snapshot[key],old[key],key+' must stay unchanged');
+const slotCount=data=>data.exercises.reduce((n,e)=>n+e.sets*(e.bilateral?2:1),0);
+const roundCount=data=>data.exercises.reduce((n,e)=>n+e.sets,0);
+const gitHash=text=>crypto.createHash('sha1').update(`blob ${Buffer.byteLength(text)}\0`).update(text).digest('hex');
+assert.equal(gitHash(read('web/plan-history257.json')),'903fa298deaefc217e2e19be80873616fd0cd3af','V2.5.7 must be frozen byte-for-byte');
+for(const [key,value] of Object.entries(frozen[257])){
+ if(!['plans/gym3.md','plans/overview.md'].includes(key)) assert.deepEqual(snapshot[key],value,key+' must stay unchanged');
 }
-for(const key of ['plans/gym3.md','plans/overview.md']) assert.equal(snapshot[key].text.trim(),read(key).trim());
+for(const key of ['plans/gym3.md','plans/overview.md']){
+ assert.equal(snapshot[key].text.trim(),read(key).trim());
+ assert.equal(snapshot[key].sha,gitHash(snapshot[key].text));
+}
 const current=await api.readPlan('plans/gym3.md','D3');
-const archived=await api.readPlan('plans/gym3.md','D3v255');
-const floorVersion=await api.readPlan('plans/gym3.md','D3v256');
-assert.equal(floorVersion.text,previous['plans/gym3.md'].text);
-assert.match(floorVersion.text,/\|3\|垫上屈膝反向卷腹\|/);
-assert.doesNotMatch(floorVersion.text,/坐姿双向卷腹机/);
-assert.equal(archived.text,old['plans/gym3.md'].text);
-assert.match(archived.text,/平凳反向卷腹/);
-assert.match(archived.text,/高到低伐木式/);
-assert.doesNotMatch(current.text,/\|[34]\|平凳|\|4\|绳索斜向|\|3\|垫上屈膝反向卷腹/);
 const now=api.daily(current.text,'D3',false);
-const before=api.daily(archived.text,'D3v255',false);
-assert.deepEqual(Array.from(now.exercises,e=>e.name),['坐姿绳索负重卷腹','双杠肘撑举膝','坐姿双向卷腹机','俄罗斯转体（双脚落地）']);
-assert.equal(now.exercises[2].weighted,true,'Machine weight entry must be present');
-assert.equal(now.exercises[2].low,10);
-assert.equal(api.daily(floorVersion.text,'D3v256',false).exercises[2].weighted,false,'Old floor exercise must not gain a weight field');
-assert.match(current.text,/\|热身2\|轻量双向卷腹机\|/);
-assert.equal(now.exercises.reduce((n,e)=>n+e.sets*(e.bilateral?2:1),0),14);
-assert.equal(before.exercises.reduce((n,e)=>n+e.sets*(e.bilateral?2:1),0),17);
-assert.equal(now.exercises[3].bilateral,false,'Russian twist counts both sides together');
-assert.equal(now.exercises[3].low,16);
-assert.equal(now.exercises[3].weighted,false,'Start with bodyweight');
+const names=['腹部卷曲主项（双向机／绳索择一）','双杠肘撑举膝','俄罗斯转体（双脚落地）','简化死虫式（脚跟点地）','平板支撑','侧桥'];
+assert.deepEqual(Array.from(now.exercises,e=>e.name),names);
+assert.deepEqual(Array.from(now.exercises,e=>e.sets),[4,3,3,2,2,2]);
+assert.equal(roundCount(now),16);
+assert.equal(slotCount(now),20);
+assert.deepEqual(Array.from(now.exercises,e=>e.weighted),[true,false,false,false,false,false]);
+assert.equal(now.exercises[0].low,10);
+assert.equal(now.exercises[2].bilateral,false,'Russian twist counts both sides together');
+assert.equal(now.exercises[2].low,16);
+assert.equal(now.exercises[3].bilateral,true);
+assert.equal(now.exercises[3].low,6);
+assert.equal(now.exercises[4].unit,'秒');
+assert.equal(now.exercises[4].low,30);
+assert.equal(now.exercises[5].bilateral,true);
+assert.equal(now.exercises[5].unit,'秒');
+assert.equal(now.exercises[5].low,20);
+assert.match(current.text,/\|热身2\|轻量腹部卷曲主项（择一）\|/);
+assert.doesNotMatch(current.text,/\|\d+\|坐姿绳索|\|\d+\|垫上屈膝/,'No duplicate cable or difficult reverse-crunch formal row');
+for(const v of [255,256,257]){
+ const group='D3v'+v, archived=await api.readPlan('plans/gym3.md',group);
+ assert.equal(archived.text,frozen[v]['plans/gym3.md'].text);
+ const data=api.daily(archived.text,group,false);
+ assert.equal(data.exercises.length,4);
+ assert.equal(slotCount(data),v===255?17:14);
+ assert.equal(api.hasPhase(group),true);
+ if(v===257){assert.equal(data.exercises[2].name,'坐姿双向卷腹机');assert.equal(data.exercises[2].weighted,true)}
+ if(v===256){assert.equal(data.exercises[2].name,'垫上屈膝反向卷腹');assert.equal(data.exercises[2].weighted,false)}
+ if(v===255){assert.match(archived.text,/平凳反向卷腹/);assert.match(archived.text,/高到低伐木式/)}
+}
 controls.phase.value='3';
-assert.equal(api.daily(current.text,'D3',false).exercises.reduce((n,e)=>n+e.sets,0),8);
-assert.equal(api.hasPhase('D3v255'),true);
-assert.equal(api.hasPhase('D3v256'),true);
-assert.equal(api.storageGroup('D3'),'D3v257');
-assert.equal(api.storageGroup('D3v255'),'D3v254');
-assert.equal(api.storageGroup('D3v256'),'D3v256');
-assert.equal(api.displayGroup('D3v254'),'D3v255');
-assert.equal(api.displayGroup('D3v256'),'D3v256');
-assert.equal(api.displayGroup('D3v257'),'D3');
-for(const [group,key] of Object.entries({D1:'D1v255',D2:'D2v255',D4:'D4v255',D5:'D5v255',D6:'D6v24',D7:'D7v19',D3v253:'D3v23',D3v20:'D3v20',D5home20270101:'D5home20270101'})) assert.equal(api.storageGroup(group),key);
-assert.deepEqual(Array.from(api.picturesFor('垫上屈膝反向卷腹')),['../assets/exercises/core-floor-reverse.png']);
-assert.deepEqual(Array.from(api.picturesFor('俄罗斯转体（双脚落地）')),['../assets/exercises/russian-twist-feet-down.svg']);
-assert.deepEqual(Array.from(api.picturesFor('坐姿双向卷腹机')),['../assets/exercises/dual-abdominal-crunch.svg']);
-assert.deepEqual(Array.from(api.picturesFor('轻量双向卷腹机')),['../assets/exercises/dual-abdominal-crunch.svg']);
-assert.match(read('web/exercise-videos.js'),/"俄罗斯转体（双脚落地）":\["s0kT80JLCfA","NASM"\]/);
-assert.match(read('web/exercise-videos.js'),/"垫上屈膝反向卷腹":"轻徒手反向卷腹"/);
-assert.match(read('web/exercise-videos.js'),/"坐姿双向卷腹机":\["n7BVPqR-Hhc","Life Fitness \/ Hammer Strength 官方"\]/);
-assert.equal((read('web/index.html').match(/V2\.5\.7/g)||[]).length,2);
-console.log('PASS: machine input and warmup, three generations of Wednesday records, 14-vs-17 slots, unchanged other days, phase counts, and demos');
+const entry=api.daily(current.text,'D3',false);
+assert.deepEqual(Array.from(entry.exercises,e=>e.sets),[2,2,2,2,2,2]);
+assert.equal(roundCount(entry),12);assert.equal(slotCount(entry),16);
+assert.equal(api.storageGroup('D3'),'D3v258');
+for(const [group,key] of Object.entries({D1:'D1v255',D2:'D2v255',D4:'D4v255',D5:'D5v255',D6:'D6v24',D7:'D7v19',D3v253:'D3v23',D3v20:'D3v20',D3v255:'D3v254',D3v256:'D3v256',D3v257:'D3v257',D5home20270101:'D5home20270101'})) assert.equal(api.storageGroup(group),key);
+for(const [key,group] of Object.entries({D3v254:'D3v255',D3v256:'D3v256',D3v257:'D3v257',D3v258:'D3'})) assert.equal(api.displayGroup(key),group);
+for(const [name,file] of Object.entries({'垫上屈膝反向卷腹':'core-floor-reverse.png','俄罗斯转体（双脚落地）':'russian-twist-feet-down.svg','坐姿双向卷腹机':'dual-abdominal-crunch.svg','腹部卷曲主项（双向机／绳索择一）':'dual-abdominal-crunch.svg','简化死虫式（脚跟点地）':'dead-bug-heel-tap.svg'})) assert.deepEqual(Array.from(api.picturesFor(name)),['../assets/exercises/'+file]);
+const mediaContext=vm.createContext({});
+const media=read('web/exercise-videos.js');
+vm.runInContext(media.slice(0,media.indexOf('export function ')),mediaContext);
+const demo=vm.runInContext('({catalog,aliases,variants,directVideos,cue})',mediaContext);
+for(const name of [...names,'轻量腹部卷曲主项（择一）']){
+ const variants=demo.variants[name]||[[demo.aliases[name]||name]];
+ for(const [actual] of variants) assert.ok(demo.catalog[actual],'Missing video: '+name+' -> '+actual);
+}
+assert.deepEqual(Array.from(demo.variants[names[0]],v=>v[0]),['坐姿双向卷腹机','坐姿绳索卷腹']);
+assert.equal(demo.catalog[names[3]][0],'ms67sX3YUU0');
+assert.match(demo.directVideos[names[3]][0],/keepitmovingpt\.com/);
+assert.match(demo.cue[names[3]],/双臂上举后保持不动/);
+assert.equal(demo.variants['侧桥'].length,2);
+assert.equal((read('web/index.html').match(/V2\.5\.8/g)||[]).length,2);
+console.log('PASS: six exercises; regular 16 rounds/20 slots; entry 12/16; cable alternative shares sets; exact demos; frozen historical records; other days unchanged');
