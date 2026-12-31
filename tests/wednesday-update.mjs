@@ -9,7 +9,7 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const snapshot=JSON.parse(read('web/plan-snapshot.json'));
 const frozen=Object.fromEntries([255,256,257].map(v=>[v,JSON.parse(read(`web/plan-history${v}.json`))]));
-const controls={phase:{value:'4'}};
+const controls={day:{value:'2026-12-31'},group:{value:'D3',querySelector:()=>null,options:[]}};
 const context=vm.createContext({
  document:{getElementById:id=>controls[id]},
  fetch:async url=>({ok:true,json:async()=>JSON.parse(read('web/'+url.replace('./','').split('?')[0]))}),
@@ -18,7 +18,8 @@ const context=vm.createContext({
 const source=read('web/app.js');
 vm.runInContext(source.slice(source.indexOf('const $='),source.indexOf('const today=')),context);
 vm.runInContext(source.slice(source.indexOf('const prefix='),source.indexOf('const fields=')),context);
-const api=vm.runInContext('({readPlan,daily,storageGroup,displayGroup,hasPhase,picturesFor,plans})',context);
+const api=vm.runInContext('({readPlan,daily,storageGroup,displayGroup,hasPhase,picturesFor,plans,selectGroup,stageFor,localKey})',context);
+controls.group.options=Object.keys(api.plans).map(value=>({value}));
 const slotCount=data=>data.exercises.reduce((n,e)=>n+e.sets*(e.bilateral?2:1),0);
 const roundCount=data=>data.exercises.reduce((n,e)=>n+e.sets,0);
 const gitHash=text=>crypto.createHash('sha1').update(`blob ${Buffer.byteLength(text)}\0`).update(text).digest('hex');
@@ -61,7 +62,7 @@ for(const v of [255,256,257]){
  if(v===256){assert.equal(data.exercises[2].name,'垫上屈膝反向卷腹');assert.equal(data.exercises[2].weighted,false)}
  if(v===255){assert.match(archived.text,/平凳反向卷腹/);assert.match(archived.text,/高到低伐木式/)}
 }
-controls.phase.value='3';
+api.selectGroup('D3','3');
 const entry=api.daily(current.text,'D3',false);
 assert.deepEqual(Array.from(entry.exercises,e=>e.sets),[2,2,2,2,2,2]);
 assert.equal(roundCount(entry),12);assert.equal(slotCount(entry),16);
@@ -82,5 +83,5 @@ assert.equal(demo.catalog[names[3]][0],'ms67sX3YUU0');
 assert.match(demo.directVideos[names[3]][0],/keepitmovingpt\.com/);
 assert.match(demo.cue[names[3]],/双臂上举后保持不动/);
 assert.equal(demo.variants['侧桥'].length,2);
-assert.equal((read('web/index.html').match(/V2\.5\.8/g)||[]).length,2);
+assert.equal((read('web/index.html').match(/V2\.5\.9/g)||[]).length,2);
 console.log('PASS: six exercises; regular 16 rounds/20 slots; entry 12/16; cable alternative shares sets; exact demos; frozen historical records; other days unchanged');
