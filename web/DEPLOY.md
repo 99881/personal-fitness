@@ -1,3 +1,16 @@
+# V2.6.0 · 训练顺序、器械、选重与进阶
+现行周一至周六使用 D1v260 至 D6v260。原 D1/D2/D4/D5v255、D3v258、D6v24 经各日 v2510 别名读取原样冻结的 plan-history2510.json。周三两版都是20条，动作、顺序和重量字段不同，禁止按条数套用。周日和临时课保持原键。新会话键 last260 避免旧会话按当前课程重放，历史记录从同日提示或本机历史进入。选重自查在 guide 内，不进入原始表单、打卡或补交数据。
+
+Markdown 正式动作表末四列依次是加重所需末组 RIR、自重进阶、选重提示和器械。先保留旧快照并分配新版本，再运行 node scripts/sync-plan.mjs 同步周一至周六和总表。旧快照不可覆盖。发布时 web/progression.js 须与 app.js 一起发布。
+
+验证命令
+```sh
+node --check web/app.js
+node --check web/progression.js
+node scripts/sync-plan.mjs --check
+for test in tests/*.mjs; do node "$test" || exit 1; done
+```
+
 # V2.5.10 · 提交链路复查
 本次不改计划快照或原存储键。待补记仅来自原values中非空有效实际量，用户明确确认后检查raw是否仍一致，先写fitness:completion-backup:副本，再为对应false位置改true；不以placeholder或重量推定完成。错误/草稿显示在独立补交区，选择跨历史列表重绘保留。
 单日与批量核对owner创建的训练Issue（支持schema1与schema2），对日期/计划SHA/动作目标/实际组次重量做规范比较，忽略提交时间；网络失败时允许草稿、保留风险提示。草稿优先复制给助手，网页不自动发送聊天，不新增后台密钥或持久Token。单日busy在异步核重前设置，草稿无需额外写入确认，真实POST仍确认；编辑版本变化时重开提交能力。
