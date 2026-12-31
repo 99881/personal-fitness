@@ -26,7 +26,7 @@ async function fixture(date,group,stage){
  const entry={title:data.title,signature:JSON.stringify(Array.from(data.exercises,e=>[e.name,e.target,e.sets*(e.bilateral?2:1),e.weighted])),values};
  const key='fitness:v2:'+date+':'+api.storageGroup(group)+':'+stage;store.set(key,JSON.stringify(entry));return {key,entry};
 }
-const a=await fixture('2026-12-30','D3','3'),b=await fixture('2026-12-31','D4','4'),c=await fixture('2026-12-23','D3v257','4');
+const a=await fixture('2026-12-30','D3v2510','3'),b=await fixture('2026-12-31','D4','4'),c=await fixture('2026-12-23','D3v257','4');
 const before=JSON.stringify([...store]);
 const batch=await api.buildLocalBatch([b.key,a.key,c.key,a.key]);
 assert.equal(batch.count,3);assert.match(batch.title,/补交 2026-12-23～2026-12-31（3条）/);
@@ -84,3 +84,18 @@ api.getChoices().forEach(c=>c.checked=[a.key,b.key].includes(c.dataset.key));api
 publicIssues=[];
 
 console.log('PASS: saved-row UI selection, retained selection, empty-record recovery, explicit-only completion, skip, stale guard, backups; batch sorting/dedup; exact historical stages, sides and weights; privacy; invalid/empty record rejection; token-free draft; authorized single POST; double-click guard; local records unchanged');
+
+const currentWed = await fixture('2026-12-30','D3','4');
+const originalWed = await fixture('2026-12-30','D3v2510','4');
+const legacySat = await fixture('2026-12-26','D6v2510','3');
+const currentSat = await fixture('2026-12-26','D6','3');
+const newer = await api.decodeLocalRecord(currentWed.key);
+const older = await api.decodeLocalRecord(originalWed.key);
+assert.notEqual(currentWed.key,originalWed.key);
+assert.equal(older.exercises[2].name,'俄罗斯转体（双脚落地）');
+assert.equal(newer.exercises[2].name,'坐姿Pallof抗旋转');
+assert.deepEqual(Array.from(newer.exercises[2].sets,s=>[s.side,s.weightKg]),[['左',12.5],['右',12.5]]);
+assert.equal((await api.decodeLocalRecord(legacySat.key)).exercises.length,7);
+assert.equal((await api.decodeLocalRecord(currentSat.key)).exercises.length,5);
+assert.equal(posts.length,1);
+console.log("PASS: same-date old and new Wednesday and Saturday records stay separate");

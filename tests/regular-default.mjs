@@ -25,22 +25,22 @@ for(const g of ['D6','D7','D5home20270101','A','G']) assert.equal(api.stageFor(g
 const d3=await api.readPlan('plans/gym3.md','D3');
 api.selectGroup('D3','3');
 assert.equal(api.stageFor('D3'),'3');
-assert.deepEqual(Array.from(api.daily(d3.text,'D3',false).exercises,e=>e.sets),[2,2,2,2,2,2]);
-assert.deepEqual(Array.from(api.daily(d3.text,'D3',true).exercises,e=>e.sets),[4,3,3,2,2,2],'Plan preview stays regular while a saved beginner record is open');
+assert.deepEqual(Array.from(api.daily(d3.text,'D3',false).exercises,e=>e.sets),[2,2,2,2,2,1]);
+assert.deepEqual(Array.from(api.daily(d3.text,'D3',true).exercises,e=>e.sets),[3,4,2,2,2,1],'Plan preview stays regular while a saved beginner record is open');
 const prepare=()=>{
  const data=api.daily(d3.text,'D3',false);
  context.data=data;
  vm.runInContext('plan=data;rows=plan.exercises.map(e=>({e,sets:Array.from({length:e.sets*(e.bilateral?2:1)},()=>({}))}));',context);
  fields=Array.from({length:3},(_,i)=>({type:i===2?'checkbox':'number',value:'',checked:false,oninput(){},onchange(){}}));
 };
-prepare();const entryKey=api.localKey();assert.equal(entryKey,'fitness:v2:2026-12-31:D3v258:3');
+prepare();const entryKey=api.localKey();assert.equal(entryKey,'fitness:v2:2026-12-31:D3v260:3');
 fields[0].value='10';fields[1].value='7';fields[2].checked=true;api.saveLocal();const entryRaw=store.get(entryKey);
-api.selectGroup('D3');prepare();const regularKey=api.localKey();assert.equal(regularKey,'fitness:v2:2026-12-31:D3v258:4');
+api.selectGroup('D3');prepare();const regularKey=api.localKey();assert.equal(regularKey,'fitness:v2:2026-12-31:D3v260:4');
 fields[0].value='20';fields[1].value='12';fields[2].checked=true;api.saveLocal();
 assert.equal(store.get(entryKey),entryRaw,'New regular save must not overwrite old entry record');
 fields[0].value='';fields[2].checked=false;api.restore();assert.equal(fields[0].value,'20');assert.equal(fields[2].checked,true);
 api.selectGroup('D3','3');prepare();api.restore();assert.equal(fields[0].value,'10');assert.equal(fields[1].value,'7');assert.equal(fields[2].checked,true);
-assert.deepEqual(JSON.parse(sessions.get('fitness:v2:last259')),['2026-12-31','D3','3']);
+assert.deepEqual(JSON.parse(sessions.get('fitness:v2:last260')),['2026-12-31','D3','3']);
 api.selectGroup('D3');assert.equal(api.stageFor('D3'),'4','Explicit return to course clears old stage');
 api.selectGroup('D3','3');controls.day.value='2027-01-04';assert.equal(api.stageFor('D3'),'4','Old record context must not leak to a different date');
 controls.day.value='2026-12-31';api.selectGroup('D3','3');api.selectGroup('D1');assert.equal(api.stageFor('D1'),'4','Old record context must not leak to a different course');
