@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="460" viewBox="0 0 1100 460" role="img" aria-labelledby="t d">
+ <title id="t">简化死虫式：单脚跟点地，双臂保持不动</title>
+ <desc id="d">两阶段侧面示意：仰卧、头肩留垫，手臂上举不动，双髋双膝屈曲；一条腿保持原位，另一条腿保持屈膝、慢慢降低脚跟，再回位换边。腰背稳定，臀部不卷离地，不强求碰地。</desc>
+ <defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#d36b35" stroke-width="1.5"/></marker></defs>
+ <rect width="1100" height="460" rx="24" fill="#eff6f4"/>
+ <g font-family="sans-serif" fill="#173c34">
+  <text x="32" y="46" font-size="27">简化死虫式 · 脚跟点地</text>
+  <text x="32" y="78" font-size="18">手臂先不动，只交替移动一条屈膝腿；头肩和骨盆留在垫上</text>
+  <line x1="550" y1="110" x2="550" y2="351" stroke="#c9ddd5"/>
+  <g transform="translate(20 0)">
+   <text x="30" y="135" font-size="21">① 双腿屈膝起始</text>
+   <path d="M30 301 H500" stroke="#bfd6cc" stroke-width="10" stroke-linecap="round"/>
+   <circle cx="88" cy="276" r="20" fill="#173c49"/>
+   <path d="M120 281 H231" stroke="#267d70" stroke-width="25" stroke-linecap="round"/>
+   <path d="M140 273 V171 M151 275 V175" stroke="#173c49" stroke-width="10" stroke-linecap="round"/>
+   <path d="M231 280 V181 H333 M232 285 L246 192 H342" fill="none" stroke="#173c49" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
+   <text x="310" y="225" font-size="17">膝盖保持弯曲</text>
+   <text x="75" y="340" font-size="18">头肩放松，腰背保持稳定</text>
+  </g>
+  <g transform="translate(570 0)">
+   <text x="24" y="135" font-size="21">② 单脚跟慢放，再回位换边</text>
+   <path d="M25 301 H500" stroke="#bfd6cc" stroke-width="10" stroke-linecap="round"/>
+   <circle cx="83" cy="276" r="20" fill="#173c49"/>
+   <path d="M115 281 H226" stroke="#267d70" stroke-width="25" stroke-linecap="round"/>
+   <path d="M135 273 V171 M146 275 V175" stroke="#173c49" stroke-width="10" stroke-linecap="round"/>
+   <path d="M226 280 V181 H328" fill="none" stroke="#72978a" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
+   <path d="M226 280 L296 210 L366 280 L366 293" fill="none" stroke="#173c49" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
+   <path d="M356 192 Q414 225 393 281" fill="none" stroke="#d36b35" stroke-width="3" marker-end="url(#a)"/>
+   <text x="389" y="177" font-size="17">慢放</text>
+   <text x="56" y="340" font-size="18">腰开始拱起，就减小下降幅度</text>
+  </g>
+  <text x="32" y="392" font-size="20">每侧6–8次 × 2组；左右分别记录，两侧做完算1组</text>
+  <text x="32" y="431" font-size="17" fill="#536f63">不需要抬臀，也不强求脚跟触地；原创轨迹示意，以可控、舒适的实际动作优先</text>
+ </g>
+</svg>

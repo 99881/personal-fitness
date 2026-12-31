@@ -58,3 +58,5 @@ V2.5.4 周三：standing-woodchop-0/1.jpg 为固定公共领域 Free Exercise DB
 V2.5.6 周三：垫上屈膝反向卷腹沿用core-floor-reverse.png及既有无声动画；russian-twist-feet-down.svg为本站原创侧面起始与俯视路径示意，明确双脚落地、徒手、小幅转胸。俄罗斯转体参考NASM官方动作库与其链接的YouTube视频s0kT80JLCfA；原视频仅通过原作者播放器或链接提供，不复制。
 
 V2.5.7：dual-abdominal-crunch.svg为本站原创双向卷腹机两阶段侧面轨迹示意，不复制门店照片或制造商图像。对应原作者视频为Life Fitness / Hammer Strength的Abdominal Oblique Crunch | Hammer Strength Plate Loaded（n7BVPqR-Hhc），只通过原作者播放器或链接提供；本计划只参考正向，不使用转座侧腹或示范负重。原垫上反卷图和视频继续供历史版本使用。
+
+V2.5.8：dead-bug-heel-tap.svg为本站原创两阶段脚跟点地示意，头肩留垫、双臂不动、只移动一条屈膝腿；原作者Keep It Moving PT & Wellness文章链接到视频ms67sX3YUU0，仅嵌入原作者播放器/链接，不复制视频。平板与侧桥继续用已有准确示范和屈膝视频选项。腹部卷曲主项机器与绳索择一，默认显示机器图，绳索图在备用说明内，共用原有资源。

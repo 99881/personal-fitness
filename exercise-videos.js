@@ -1,5 +1,6 @@
 // Public original videos. Only load external players on a user's click.
 const catalog={
+ "简化死虫式（脚跟点地）":["ms67sX3YUU0","Keep It Moving PT & Wellness"],
  "坐姿双向卷腹机":["n7BVPqR-Hhc","Life Fitness / Hammer Strength 官方"],
  "俄罗斯转体（双脚落地）":["s0kT80JLCfA","NASM"],
  "轻量绳索卷腹":["1LzeEo26TeA","SET FOR SET"],
@@ -185,6 +186,8 @@ const catalog={
 const node=(tag,text,className)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(className)n.className=className;return n};
 const aliases={"轻量双向卷腹机":"坐姿双向卷腹机","轻量腿举":"腿举","垫上屈膝反向卷腹":"轻徒手反向卷腹"};
 const variants={
+ "腹部卷曲主项（双向机／绳索择一）":[["坐姿双向卷腹机","优先 · 双向卷腹机"],["坐姿绳索卷腹","备用 · 坐姿绳索卷腹"]],
+ "轻量腹部卷曲主项（择一）":[["坐姿双向卷腹机","优先 · 双向机轻档"],["坐姿绳索卷腹","备用 · 绳索轻档"]],
  "器械提踵（腿举机或史密斯）":[["腿举机提踵","首选 · 腿举机"],["史密斯架平地站姿提踵","备用 · 平地史密斯"]],
  "平板支撑":[["平板支撑","标准 · 前臂支撑"],["屈膝平板支撑","降低难度 · 膝盖着地"]],
  "侧桥":[["侧桥","标准 · 前臂侧撑"],["屈膝侧桥","降低难度 · 屈膝侧撑"]]
@@ -197,6 +200,7 @@ const localClips={"坐姿Pallof抗旋转":"seated-pallof.mp4","低位绳索抗�
  "腹部轻伸展（低幅俯卧）":"core-gentle-ab.mp4","站姿髋屈肌伸展":"core-hip-flexor.mp4","站姿侧腰伸展":"core-side-stretch.mp4"
 };
 const directVideos={
+ "简化死虫式（脚跟点地）":["https://www.keepitmovingpt.com/post/week-52-dead-bug-heel-taps","原作者 · 脚跟点地说明与视频"],
  "坐姿双向卷腹机":["https://www.lifefitness.com/en-us/catalog/strength-training/plate-loaded/plate-loaded-abdominal-oblique-crunch","制造商 · 器械说明（设置以现场机型为准）"],
  "俄罗斯转体（双脚落地）":["https://www.nasm.org/resource-center/exercise-library/russian-twist","NASM · 动作说明与原作者视频"],
  "腹部轻伸展（低幅俯卧）":["https://us.physitrack.com/home-exercise-video/cobra-stretch","Physitrack · Cobra stretch（只参考小幅度）"],
@@ -205,6 +209,7 @@ const directVideos={
  "平凳反向卷腹":["https://prestige-fit.com/exercises/core/bench-reverse-crunch/","Prestige-Fit · 原作者动作视频"]
 };
 const cue={
+ "简化死虫式（脚跟点地）":"双臂上举后保持不动，只移动一条屈膝腿；头肩和骨盆留垫，腰背稳定，不必强求脚跟触地。每侧6–8次，左右分别记录。",
  "坐姿双向卷腹机":"本计划只做正向双向卷腹，不模仿视频里的转座侧腹或负重。按现场机型确认腰垫和滚垫；腹部带动两端收拢，手腿只引导，回程慢放。空机也可能有起始阻力，首次轻档、2组适应。",
  "俄罗斯转体（双脚落地）":"采用双脚落地的徒手版本，手在胸前、背部中立，小幅慢转；不模仿抬脚或重负荷。左1次+右1次记2次，每组合计16–20次，腰背不适停止。",
  "轻量绳索卷腹":"与正式卷腹动作相同，只用轻档激活，不计正式组。",
