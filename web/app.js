@@ -1,4 +1,4 @@
-import {appendCoach} from "./progression.js?v=2.6.0";
+import {appendCoach} from "./progression.js?v=2.6.1";
 import {appendVideos,stopVideos} from "./exercise-videos.js?v=2.5.8";
 const $=id=>document.getElementById(id);
 const API="https://api.github.com/repos/99881/personal-fitness", plans={A:"A-lower-body.md",B:"B-core-upper-body.md",C:"C-office.md",G:"2026-12-16-gym-upper.md"};
@@ -229,7 +229,7 @@ async function gh(path,opt={}){if(opt.method&&opt.method!=="GET"&&!token)throw E
 const bundles=new Map();
 function bundle(archive=false){
  const file=archive===true?"plan-history.json":archive?"plan-history"+archive+".json":"plan-snapshot.json";
- if(!bundles.has(file))bundles.set(file,fetch("./"+file+"?v=2.6.0",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("计划未能加载，请刷新重试");return r.json()}).catch(e=>{bundles.delete(file);throw e}));
+ if(!bundles.has(file))bundles.set(file,fetch("./"+file+"?v=2.6.1",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("计划未能加载，请刷新重试");return r.json()}).catch(e=>{bundles.delete(file);throw e}));
  return bundles.get(file);
 }
 async function readPlan(p,g){
@@ -237,7 +237,7 @@ async function readPlan(p,g){
  const revision=archived2510(g)?2510:Number(g.match(/v(18|19|20|22|23|251|253|254|255|256|257)$/)?.[1])||archive;
  const f=(await bundle(revision))[p];
  if(!f)throw Error("未找到计划");
- return {...f,source:archive?"历史记录计划":g===specialGroup?"2027-01-01 临时居家计划":"V2.6.0 训练安排"};
+ return {...f,source:archive?"历史记录计划":g===specialGroup?"2027-01-01 临时居家计划":"V2.6.1 训练安排"};
 }
 async function readText(p){const f=await gh("/contents/"+p.split("/").map(encodeURIComponent).join("/")+"?ref=main");return {text:decode(f.content),sha:f.sha}}
 function category(e){return make("p",e.role+" · "+e.muscle,"category"+(e.role==="独立核心"||e.optional?" core":""))}
@@ -323,6 +323,42 @@ function revisedStage(host,group,kind){
  }
  host.append(box);
 }
+const weightLabels={kg:"kg",lb:"lb",level:"档",unknown:"未标"};
+const unitNames={kg:"公斤 (kg)",lb:"磅 (lb)",level:"档位",unknown:"单位未知"};
+const validWeight=value=>value===null||Number.isFinite(value)&&value>=0&&value<=1000;
+function exportWeight(value,unit){
+ if(value===null||unit==="kg")return {weightKg:value};
+ return {weightValue:value,weightUnit:unit};
+}
+// Keep the positional values array unchanged. Older clients reject unit-aware
+// signatures instead of interpreting machine levels or pounds as kilograms.
+function savedUnits(entry,sig,exercises){
+ const units=entry.weightUnits;
+ if(units===undefined&&entry.signature===sig)return exercises.map(e=>e.weighted?"kg":null);
+ if(entry.signature!=="units:"+sig||!Array.isArray(units)||units.length!==exercises.length||
+    exercises.some((e,i)=>e.weighted?typeof units[i]!=="string"||!Object.hasOwn(unitNames,units[i]):units[i]!==null))
+  throw Error("动作版本或组次不匹配，或负重单位无效，请检查原记录");
+ return units;
+}
+function addWeightPicker(card,e){
+ const label=make("label","负重单位","weightPicker"),select=make("select",null,"weightUnit");
+ select.setAttribute("aria-label",e.name+"负重单位");
+ for(const [value,text] of Object.entries(unitNames)){
+  const opt=make("option",text);opt.value=value;select.append(opt);
+ }
+ const inputs=[],hint=make("small","","weightHint");
+ label.append(select);card.append(label,hint);
+ function sync(){
+  const unit=select.value;
+  hint.textContent=unit==="unknown"?"照填器械显示的数字，保留原值。":"本动作各组共用，切换单位只改标记，不换算数字。";
+  for(const {input,badge,title} of inputs){
+   badge.textContent=weightLabels[unit];
+   input.setAttribute("aria-label",title+"负重（"+unitNames[unit]+"）");
+  }
+ }
+ select.onchange=sync;
+ return {select,inputs,sync};
+}
 function draw(){const epoch=run;rows=[];$("exercises").replaceChildren();if(plan.group==="D3"){coreStage($("exercises"),plan.guideText,"热身",()=>epoch===run);coreFormalHeader($("exercises"),plan.exercises)}else if(revised255(plan.group)){revisedStage($("exercises"),plan.group,"warm");warmup($("exercises"),plan.group,()=>epoch===run);revisedStage($("exercises"),plan.group,"formal")}else warmup($("exercises"),plan.group,()=>epoch===run);for(const [i,e] of plan.exercises.entries()){
  if(plan.group==="D6"&&(i===0||e.alternative&&!plan.exercises[i-1]?.alternative)){
   const divider=make("section",null,"card");divider.append(make("h3",e.alternative?"B · 徒手核心（恢复良好才选）":"A · 默认低冲击恢复（与B二选一）"),make("p",e.alternative?"死虫式、侧桥各2组，共4组（左右8条），不和A叠加；未恢复直接休息。":"仅无明显不适时选择；平路快走可替代原地走与并步，不必完成B。恢复不足直接休息。"));if(!e.alternative)appendVideos(divider,"平路舒适快走");$("exercises").append(divider)
@@ -356,10 +392,14 @@ if(plan.group===specialGroup&&e.name==="单腿臀桥（双腿可替代）"){
  demo.append(make("p","备用：双腿臀桥（仅做其中一种，组数共用）","category"));
  const h=make("div",null,"images");picturesFor("双腿臀桥").forEach(u=>image(u,h,epoch,undefined,"双腿臀桥"));h.querySelectorAll("img").forEach(im=>im.loading="eager");demo.append(h)
 }
-if(current)appendVideos(card,e.name);card.append(demo);const t=make("div",null,"timers");if(e.unit==="秒")timer(t,e.low,"动作计时");if(e.rest!=="0秒")timer(t,Number(e.rest?.match(/\d+/)?.[0]||60),"组间休息");if(t.children.length)card.append(t);const sets=[];for(const side of e.bilateral?["左","右"]:[""]){for(let i=1;i<=e.sets;i++){const s={side,index:i,actual:null,weightKg:null,done:false};sets.push(s);const r=make("div",null,"setrow"),n=make("input"),c=make("input");n.type="number";n.min="1";n.max="3600";n.inputMode="numeric";n.placeholder=String(e.low);n.setAttribute("aria-label",e.name+side+"第"+i+"组实际完成量");c.type="checkbox";c.setAttribute("aria-label",e.name+side+"第"+i+"组已完成");n.oninput=()=>{dirty=true;s.actual=n.value===""?null:Number(n.value);if(!Number.isInteger(s.actual)||s.actual<1||s.actual>3600){c.checked=false;s.done=false}progress()};const warning=make("small","");warning.setAttribute("role","alert");
+if(current)appendVideos(card,e.name);card.append(demo);const t=make("div",null,"timers");if(e.unit==="秒")timer(t,e.low,"动作计时");if(e.rest!=="0秒")timer(t,Number(e.rest?.match(/\d+/)?.[0]||60),"组间休息");if(t.children.length)card.append(t);
+const picker=e.weighted?addWeightPicker(card,e):null;
+const sets=[];for(const side of e.bilateral?["左","右"]:[""]){for(let i=1;i<=e.sets;i++){const s={side,index:i,actual:null,weightValue:null,done:false};sets.push(s);const r=make("div",null,"setrow"),n=make("input"),c=make("input");n.type="number";n.min="1";n.max="3600";n.inputMode="numeric";n.placeholder=String(e.low);n.setAttribute("aria-label",e.name+side+"第"+i+"组实际完成量");c.type="checkbox";c.setAttribute("aria-label",e.name+side+"第"+i+"组已完成");n.oninput=()=>{dirty=true;s.actual=n.value===""?null:Number(n.value);if(!Number.isInteger(s.actual)||s.actual<1||s.actual>3600){c.checked=false;s.done=false}progress()};const warning=make("small","");warning.setAttribute("role","alert");
 c.onchange=()=>{dirty=true;warning.textContent="";
 if(c.checked&&n.value===""&&!n.validity.badInput){n.value=String(e.low);n.oninput()}
-if(c.checked&&(!Number.isInteger(s.actual)||s.actual<1||s.actual>3600||(e.weighted&&(s.badWeight||(s.weightKg!==null&&(!Number.isFinite(s.weightKg)||s.weightKg<0||s.weightKg>1000)))))){c.checked=false;warning.textContent=e.weighted?"未勾选，请检查本组重量（0–1000 kg）和实际量（1–3600 整数）":"未勾选，请输入 1–3600 的整数"}s.done=c.checked;progress()};r.append(make("span",side+" 第"+i+"组"));if(e.weighted){r.classList.add("weighted");const w=make("input");w.type="number";w.min="0";w.max="1000";w.step="any";w.inputMode="decimal";w.placeholder="选填";w.setAttribute("aria-label",e.name+side+"第"+i+"组重量kg");w.oninput=()=>{dirty=true;s.weightKg=w.value===""?null:Number(w.value);s.badWeight=w.validity.badInput;if(s.badWeight||(s.weightKg!==null&&(!Number.isFinite(s.weightKg)||s.weightKg<0||s.weightKg>1000))){c.checked=false;s.done=false}progress()};r.append(w,make("span","kg"))}r.append(n,make("span",e.unit),c);card.append(r,warning)}}const effort=make("select");for(const v of ["未记录","轻松","适中","吃力","接近力竭","出现不适","无此器械"]){const o=make("option",v);effort.append(o)}effort.onchange=()=>dirty=true;const l=make("label","训练感受");l.append(effort);const felt=make("details",null,"felt");felt.append(make("summary","感受（选填）"),l);card.append(felt);rows.push({e,sets,effort});$("exercises").append(card)}if(plan.group==="D3")coreStage($("exercises"),plan.guideText,"拉伸",()=>epoch===run);else if(revised255(plan.group))revisedStage($("exercises"),plan.group,"cool");progress()}
+if(c.checked&&(!Number.isInteger(s.actual)||s.actual<1||s.actual>3600||(e.weighted&&(s.badWeight||!validWeight(s.weightValue))))){c.checked=false;warning.textContent=e.weighted?"未勾选，请检查本组负重数值（0–1000）和实际量（1–3600 整数）":"未勾选，请输入 1–3600 的整数"}s.done=c.checked;progress()};r.append(make("span",side+" 第"+i+"组"));if(e.weighted){r.classList.add("weighted");const w=make("input");w.type="number";w.min="0";w.max="1000";w.step="any";w.inputMode="decimal";w.placeholder="选填";const badge=make("span");
+picker.inputs.push({input:w,badge,title:e.name+side+"第"+i+"组"});
+w.oninput=()=>{dirty=true;s.weightValue=w.value===""?null:Number(w.value);s.badWeight=w.validity.badInput;if(s.badWeight||!validWeight(s.weightValue)){c.checked=false;s.done=false}progress()};r.append(w,badge)}r.append(n,make("span",e.unit),c);card.append(r,warning)}}picker?.sync();const effort=make("select");for(const v of ["未记录","轻松","适中","吃力","接近力竭","出现不适","无此器械"]){const o=make("option",v);effort.append(o)}effort.onchange=()=>dirty=true;const l=make("label","训练感受");l.append(effort);const felt=make("details",null,"felt");felt.append(make("summary","感受（选填）"),l);card.append(felt);rows.push({e,sets,effort,picker});$("exercises").append(card)}if(plan.group==="D3")coreStage($("exercises"),plan.guideText,"拉伸",()=>epoch===run);else if(revised255(plan.group))revisedStage($("exercises"),plan.group,"cool");progress()}
 async function load(){const epoch=++run;clear();plan=null;rows=[];$("local").disabled=true;$("draft").hidden=true;$("exercises").replaceChildren();$("submit").disabled=true;progress();const g=$("group").value;try{if(g===specialGroup&&$("day").value!==specialDate)throw Error("此临时计划仅适用于2027-01-01");$("guide").textContent="";if(g==="R")plan={group:g,title:"休息 / 其他运动",exercises:[]};else{const f=await readPlan("plans/"+plans[g],g);if(epoch!==run)return;plan=parse(f.text,g);if(g==="D3")plan.guideText=f.text;if(g.startsWith("D"))showGuide(f.text);if(gymGroups.includes(g))appendCoach($("guide"),plan.exercises,make);plan.sha=f.sha;plan.source=f.source}if(epoch!==run)return;$("version").textContent=plan.title;$("chosenDate").textContent=$("day").value;$("archiveNotice").hidden=!isArchive(g)&&!recordContext;$("archiveText").textContent=recordContext?"正在打开原"+(stageFor(g)==="3"?"入门":"常规")+"记录，组次按保存时的定义读取。":"正在打开历史计划，原有记录继续使用当时的定义。";$("metrics").hidden=plan.exercises.length===0;$("feedbackPanel").open=false;draw();restore();showPriorDay();$("local").disabled=false;$("submit").disabled=false;status("")}catch(e){if(epoch===run)status(e.message)}}
 const today=()=>new Date(Date.now()+8*3600000).toISOString().slice(0,10);
 function defaultGroup(){if($("day").value===specialDate)return specialGroup;const w=new Date($("day").value+"T00:00:00Z").getUTCDay();return "D"+(w||7)}
@@ -403,14 +443,20 @@ const storageGroup=g=>priorKeys[g]||currentKeys[g]||g;
 const keyToGroup=new Map(Object.entries({...priorKeys,...currentKeys}).map(([group,key])=>[key,group]));
 const displayGroup=key=>keyToGroup.get(key)||key;
 const localKey=()=>prefix+[$("day").value,storageGroup(plan.group),stageFor(plan.group)].join(":");
-const fields=()=>Array.from(document.querySelectorAll("#exercises input,#exercises select,#feedback select,#note"));
+const fields=()=>Array.from(document.querySelectorAll("#exercises input,#exercises select:not(.weightUnit),#feedback select,#note"));
 const signature=()=>JSON.stringify(rows.map(r=>[r.e.name,r.e.target,r.sets.length,r.e.weighted]));
 let locked=false;
 function saveLocal(){
  if(locked){status($("saved").textContent);return}if(!plan||$("local").disabled)return;
  try{
   const values=fields().map(el=>el.type==="checkbox"?el.checked:el.value);
-  localStorage.setItem(localKey(),JSON.stringify({signature:signature(),values,title:plan.title}));
+  const weightUnits=rows.map(r=>r.e.weighted?r.picker?.select.value??"kg":null);
+  const entry={signature:signature(),values,title:plan.title};
+  if(weightUnits.some(u=>u&&u!=="kg")){
+   entry.signature="units:"+entry.signature;
+   entry.weightUnits=weightUnits;
+  }
+  localStorage.setItem(localKey(),JSON.stringify(entry));
   dirty=false;$("saved").textContent="已保存到本机 · "+new Date().toLocaleTimeString();
  }catch{dirty=true;$("saved").textContent="保存失败，请检查浏览器存储空间或隐私设置，暂勿刷新。"}
 }
@@ -424,7 +470,9 @@ function restore(){
   const raw=localStorage.getItem(localKey());
   if(raw===null)return;
   const entry=JSON.parse(raw),controls=fields();
-  if(!recordShape(entry)||entry.signature!==signature()||entry.values.length!==controls.length||controls.some((el,i)=>typeof entry.values[i]!== (el.type==="checkbox"?"boolean":"string")))throw Error();
+  if(!recordShape(entry)||entry.values.length!==controls.length||controls.some((el,i)=>typeof entry.values[i]!== (el.type==="checkbox"?"boolean":"string")))throw Error();
+  const units=savedUnits(entry,signature(),rows.map(r=>r.e));
+  rows.forEach(({picker},i)=>{if(picker){picker.select.value=units[i];picker.sync()}});
   controls.forEach((el,i)=>{
    if(el.type==="checkbox"){el.checked=entry.values[i];el.onchange()}
    else {el.value=entry.values[i];if(el.type==="number")el.oninput()}
@@ -469,21 +517,22 @@ async function decodeLocalRecord(key){
  const f=group==="R"?{sha:null}:await readPlan("plans/"+plans[group],group);
  const data=group==="R"?{title:entry.title,exercises:[]}:parse(f.text,group,false,stage);
  const sig=JSON.stringify(data.exercises.map(e=>[e.name,e.target,e.sets*(e.bilateral?2:1),e.weighted]));
- if(entry.signature!==sig)throw Error(date+"：动作版本或组次不匹配，请先打开该条原记录检查");
+ let units;
+ try{units=savedUnits(entry,sig,data.exercises)}catch(err){throw Error(date+"："+err.message)}
  let cursor=0;const pending=[];
  const stringValue=()=>{const v=entry.values[cursor++];if(typeof v!=="string")throw Error(date+"：保存字段不完整");return v};
- const exercises=data.exercises.map(e=>{
+ const exercises=data.exercises.map((e,i)=>{
   const sets=[];
   for(const side of e.bilateral?["左","右"]:[""])for(let index=1;index<=e.sets;index++){
    const weight=e.weighted?stringValue():null,actualText=stringValue(),valueIndex=cursor,done=entry.values[cursor++];
    if(typeof done!=="boolean")throw Error(date+"：勾选字段不完整");
-   const actual=Number(actualText),weightKg=weight===null||weight.trim()===""?null:Number(weight);
+   const actual=Number(actualText),weightValue=weight===null||weight.trim()===""?null:Number(weight);
    if(!done){
-    if(actualText.trim()!==""&&Number.isInteger(actual)&&actual>=1&&actual<=3600&&(weightKg===null||Number.isFinite(weightKg)&&weightKg>=0&&weightKg<=1000))pending.push({valueIndex,name:e.name,side,index,actual,unit:e.unit,weightKg});
+    if(actualText.trim()!==""&&Number.isInteger(actual)&&actual>=1&&actual<=3600&&validWeight(weightValue))pending.push({valueIndex,name:e.name,side,index,actual,unit:e.unit,weightValue,weightUnit:units[i]});
     continue;
    }
-   if(!Number.isInteger(actual)||actual<1||actual>3600||weightKg!==null&&(!Number.isFinite(weightKg)||weightKg<0||weightKg>1000))throw Error(date+"：已勾选组的实际次数或重量无效");
-   sets.push({side,index,actual,...(e.weighted?{weightKg}:{})});
+   if(!Number.isInteger(actual)||actual<1||actual>3600||!validWeight(weightValue))throw Error(date+"：已勾选组的实际次数或重量无效");
+   sets.push({side,index,actual,...(e.weighted?exportWeight(weightValue,units[i]):{})});
   }
   stringValue(); // Exercise feeling stays private.
   return {name:e.name,target:e.target,unit:e.unit,sets};
@@ -521,7 +570,7 @@ function assistantSubmissionText(body){return "请将以下训练记录补交到
 function submittedRecordKey(record){
  try{
   if(typeof record.date!=="string"||!Array.isArray(record.exercises))return null;
-  return JSON.stringify([record.date,record.planSha||record.plan,record.exercises.map(e=>[e.name,e.target,e.unit,e.sets.map(s=>[s.side||"",s.index,s.actual,s.weightKg??null]).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:a[1]-b[1])])]);
+  return JSON.stringify([record.date,record.planSha||record.plan,record.exercises.map(e=>[e.name,e.target,e.unit,e.sets.map(s=>[s.side||"",s.index,s.actual,s.weightValue??s.weightKg??null,s.weightValue!=null?s.weightUnit:"kg"]).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:a[1]-b[1])])]);
  }catch{return null}
 }
 function issueTrainingRecords(issue){
@@ -583,7 +632,7 @@ function showBatchRecordProblem(problem,keys){
  if(problem.pending.length){
   host.append(make("p","找到 "+problem.pending.length+" 组已填写的有效实际量，但还没勾选完成。请核对下列组次后再补记。"));
   const details=make("details"),list=make("ul");details.append(make("summary","查看已填写的 "+problem.pending.length+" 组"));
-  for(const set of problem.pending)list.append(make("li",set.name+(set.side?" · "+set.side:"")+" · 第"+set.index+"组："+set.actual+set.unit+(set.weightKg===null?"":"，"+set.weightKg+" kg")));
+  for(const set of problem.pending)list.append(make("li",set.name+(set.side?" · "+set.side:"")+" · 第"+set.index+"组："+set.actual+set.unit+(set.weightValue===null?"":"，"+set.weightValue+" "+unitNames[set.weightUnit])));
   details.append(list);host.append(details);
   const mark=make("button","确认这 "+problem.pending.length+" 组确实完成并补记");mark.type="button";
   mark.onclick=()=>{
@@ -631,7 +680,7 @@ function listLocal(){
     const parts=key.split(":"),[, ,date,g,stage]=parts,group=displayGroup(g);
     const entry=JSON.parse(localStorage.getItem(key));
     if(parts.length!==5||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!["3","4"].includes(stage)||!(plans[group]||group==="R")||(group===specialGroup&&(date!==specialDate||stage!=="3"))||!recordShape(entry))throw Error();
-    const versionHint=archived2510(group)?" · 旧版 V2.5.10":g.endsWith("v260")?" · V2.6.0":group==="D2v251"?" · 旧版含提踵":archive254(group)?" · 旧版 V2.5.4 及以前":group==="D3v253"?" · 旧版核心10轮":g==="D3v254"?" · 旧版核心（平凳/伐木式）":g==="D3v256"?" · 旧版核心（垫上/俄罗斯转体）":g==="D3v257"?" · 旧版核心（双向卷腹机）":"";
+    const versionHint=archived2510(group)?" · 旧版 V2.5.10":g.endsWith("v260")?" · 计划 V2.6.0":group==="D2v251"?" · 旧版含提踵":archive254(group)?" · 旧版 V2.5.4 及以前":group==="D3v253"?" · 旧版核心10轮":g==="D3v254"?" · 旧版核心（平凳/伐木式）":g==="D3v256"?" · 旧版核心（垫上/俄罗斯转体）":g==="D3v257"?" · 旧版核心（双向卷腹机）":"";
     const b=make("button",date+" · "+entry.title+versionHint+(hasPhase(group)&&stage==="3"?" · 原入门记录":""),"secondary");
     b.onclick=()=>openLocalRecord(key);
     const choice=make("input"),row=make("div",null,"localRecordRow");choice.type="checkbox";choice.checked=selected.has(key);choice.dataset.key=key;choice.setAttribute("aria-label","选择补交 "+date+" "+entry.title+(hasPhase(group)&&stage==="3"?" 原入门记录":""));choice.onchange=resetBatchDraft;localBatchChoices.push(choice);row.append(choice,b);host.append(row)
@@ -647,8 +696,8 @@ $("historyTab").onclick=async()=>{switchView("history");listLocal();const host=$
 $("submit").onclick=async()=>{
  if(busy||!plan)return;
  const date=$("day").value;if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){status("请选择日期");return}
- const exercises=rows.map(r=>({name:r.e.name,target:r.e.target,unit:r.e.unit,sets:r.sets.filter(s=>s.done).map(s=>({side:s.side,index:s.index,actual:s.actual,...(r.e.weighted?{weightKg:s.weightKg}:{})}))}));
- if(exercises.some(e=>e.sets.some(s=>!Number.isInteger(s.actual)||s.actual<1||s.actual>3600||s.weightKg!=null&&(!Number.isFinite(s.weightKg)||s.weightKg<0||s.weightKg>1000)))){status("已勾选组的实际量或重量无效，请检查后重试。");return}
+ const exercises=rows.map(r=>({name:r.e.name,target:r.e.target,unit:r.e.unit,sets:r.sets.filter(s=>s.done).map(s=>({side:s.side,index:s.index,actual:s.actual,...(r.e.weighted?exportWeight(s.weightValue,r.picker.select.value):{})}))}));
+ if(exercises.some(e=>e.sets.some(s=>!Number.isInteger(s.actual)||s.actual<1||s.actual>3600||!validWeight(s.weightValue??s.weightKg??null)))){status("已勾选组的实际量或重量无效，请检查后重试。");return}
  if(rows.length&&plan.group!=="D7"&&!exercises.some(e=>e.sets.length)){status("这天还没有勾选“已完成”的组。日期已选择，请核对每组实际量后勾选完成；灰色建议次数不算实际记录。");return}
  const rec={schema:1,date,group:plan.group,plan:plan.title,planSha:plan.sha||null,exercises,createdAt:new Date().toISOString()},title="[训练打卡] "+date+" "+plan.group;
  const fence=String.fromCharCode(96).repeat(3),body="手机端训练记录\n\n"+fence+"json\n"+JSON.stringify(rec)+"\n"+fence;

@@ -99,3 +99,25 @@ assert.equal((await api.decodeLocalRecord(legacySat.key)).exercises.length,7);
 assert.equal((await api.decodeLocalRecord(currentSat.key)).exercises.length,5);
 assert.equal(posts.length,1);
 console.log("PASS: same-date old and new Wednesday and Saturday records stay separate");
+
+// One unit per exercise, including both sides. Missing units denote the old kg layout.
+const unitEntry=structuredClone(currentWed.entry);
+unitEntry.signature='units:'+unitEntry.signature;
+unitEntry.weightUnits=[null,'unknown','level',null,null,null];
+store.set(currentWed.key,JSON.stringify(unitEntry));
+const mixed=await api.decodeLocalRecord(currentWed.key);
+assert.equal(mixed.exercises[1].sets[0].weightUnit,'unknown');
+assert.equal(mixed.exercises[1].sets[0].weightValue,12.5);
+assert.deepEqual(Array.from(mixed.exercises[2].sets,s=>[s.side,s.weightUnit,s.weightValue,'weightKg' in s]),[['左','level',12.5,false],['右','level',12.5,false]]);
+assert.notEqual(api.submittedRecordKey(mixed),api.submittedRecordKey(newer));
+unitEntry.weightUnits[2]='lb';
+store.set(currentWed.key,JSON.stringify(unitEntry));
+const pounds=await api.decodeLocalRecord(currentWed.key);
+assert.notEqual(api.submittedRecordKey(mixed),api.submittedRecordKey(pounds));
+unitEntry.values=unitEntry.values.map(v=>v===true?false:v);
+store.set(currentWed.key,JSON.stringify(unitEntry));
+await assert.rejects(api.decodeLocalRecord(currentWed.key),err=>err.pending.some(s=>s.weightUnit==='lb'&&s.weightValue===12.5));
+unitEntry.weightUnits[2]='unsupported';
+store.set(currentWed.key,JSON.stringify(unitEntry));
+await assert.rejects(api.decodeLocalRecord(currentWed.key),/负重单位无效/);
+console.log('PASS: unit-aware pending sets, batch, duplicates and malformed unit rejection');
