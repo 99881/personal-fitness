@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,existsSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {spawnSync} from 'node:child_process';
+const source=fs.readFileSync(new URL('../web/app.js',import.meta.url),'utf8');
+let requests=[],code=201;
+const controls={githubLogin:{hidden:true}};
+const context=vm.createContext({document:{getElementById:id=>controls[id]},console,Map,Set,URL,AbortSignal,fetch:async(url,opts)=>{requests.push({url,opts});return {ok:code<400,status:code,json:async()=>({number:123})}}});
+vm.runInContext(source.slice(source.indexOf('const $='),source.indexOf('const today=')),context);
+await assert.rejects(vm.runInContext('gh("/issues",{method:"POST",body:"{}"})',context),/先使用 GitHub 登录/);
+vm.runInContext('githubConnected=true',context);
+await vm.runInContext('gh("/issues",{method:"POST",body:"{}"})',context);
+assert.equal(requests[0].url,'/api/training');
+assert.equal(requests[0].opts.headers.Authorization,undefined);
+await assert.rejects(vm.runInContext('gh("/arbitrary",{method:"POST",body:"{}"})',context),/仅支持提交训练记录/);
+code=401;await assert.rejects(vm.runInContext('gh("/issues",{method:"POST",body:"{}"})',context),/登录已过期/);
+assert.equal(controls.githubLogin.hidden,false);assert.equal(vm.runInContext('githubConnected',context),false);
+const dir=mkdtempSync(join(tmpdir(),'fitness-build-'));
+try{
+ mkdirSync(join(dir,'web'));mkdirSync(join(dir,'assets'));
+ writeFileSync(join(dir,'web','index.html'),'website');writeFileSync(join(dir,'assets','example.svg'),'image');
+ writeFileSync(join(dir,'.env'),'PRIVATE');
+ const build=spawnSync(process.execPath,[new URL('../scripts/build-vercel.mjs',import.meta.url).pathname],{cwd:dir,encoding:'utf8'});
+ assert.equal(build.status,0,build.stderr);
+ assert.equal(JSON.parse(readFileSync(join(dir,'public','hosting.json'))).githubLogin,true);
+ assert(existsSync(join(dir,'public','assets','example.svg')));
+ assert(!existsSync(join(dir,'public','.env')));
+}finally{rmSync(dir,{recursive:true,force:true})}
+console.log('PASS: session-backed submit, expired login, route restriction, Vercel build assets and private-file exclusion');

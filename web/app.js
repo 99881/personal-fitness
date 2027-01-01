@@ -218,6 +218,7 @@ function daily(md,g,preview,recordStage=null){
  }
  return {title:md.split("\n")[0].slice(2),group:g,exercises};
 }
+let githubConnected=false;
 let token="", plan=null, rows=[], run=0, dirty=false, busy=false, editRevision=0, timers=[], urls=[];
 function status(s){
  const el=$("status");el.textContent=s;
@@ -225,7 +226,18 @@ function status(s){
 }
 const make=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 function decode(s){return new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,"")),c=>c.charCodeAt(0)))}
-async function gh(path,opt={}){if(opt.method&&opt.method!=="GET"&&!token)throw Error("写入需要授权");const r=await fetch(API+path,{signal:AbortSignal.timeout(15000),...opt,cache:"no-store",headers:{Accept:"application/vnd.github+json",...(token?{Authorization:"Bearer "+token}:{}),...(opt.body?{"Content-Type":"application/json"}:{})}});if(!r.ok){const hint=r.status===401?"当前授权无效，可清除授权后复制给助手补交":r.status===403||r.status===429?"请求受限或权限不足，可先保存到本机并复制给助手补交":"请求未完成，请检查网络；本机记录保留";throw Error("GitHub 请求失败："+r.status+"；"+hint)}return r.json()}
+async function gh(path,opt={}){
+ const write=opt.method&&opt.method!=="GET";
+ if(write&&!token&&!githubConnected)throw Error("请先使用 GitHub 登录");
+ const viaSession=write&&!token&&githubConnected;
+ if(viaSession&&(path!=="/issues"||opt.method!=="POST"))throw Error("仅支持提交训练记录");
+ const r=await fetch(viaSession?"/api/training":API+path,{signal:AbortSignal.timeout(viaSession?30000:15000),...opt,cache:"no-store",headers:{Accept:"application/vnd.github+json",...(token?{Authorization:"Bearer "+token}:{}),...(opt.body?{"Content-Type":"application/json"}:{})}});
+ if(!r.ok){
+  if(viaSession&&r.status===401){githubConnected=false;$("githubLogin").hidden=false;throw Error("登录已过期，记录保留在本机，请重新使用 GitHub 登录")}
+  throw Error("GitHub 请求失败："+r.status+"；请检查网络或授权，本机记录保留")
+ }
+ return r.json()
+}
 const bundles=new Map();
 function bundle(archive=false){
  const file=archive===true?"plan-history.json":archive?"plan-history"+archive+".json":"plan-snapshot.json";
@@ -407,7 +419,28 @@ $("day").value=today();selectGroup(defaultGroup());
 for(const name of ["膝盖","脚踝","大腿前侧","大腿后侧","小腿","臀部","颈部"]){const l=make("label",name),s=make("select");s.dataset.name=name;for(const v of ["未记录","正常","轻微酸胀","明显疲劳","不适","疼痛","接近抽筋"])s.append(make("option",v));s.onchange=()=>dirty=true;l.append(s);$("feedback").append(l)}
 $("note").oninput=()=>dirty=true;
 $("login").onsubmit=async e=>{e.preventDefault();token=$("token").value.trim();$("token").value="";try{const r=await gh("");if(!r.permissions?.push)throw Error("此令牌没有仓库写入权限，请检查授权");$("connection").textContent="已授权直接提交";$("auth").open=false;status("已授权；提交前请确认记录公开。")}catch(e){token="";status(e.message)}};
-$("logout").onclick=()=>{token="";$("connection").textContent="公开浏览 · GitHub 登录提交";status("已清除令牌，仍可正常查看及打卡")};
+$("logout").onclick=async()=>{
+ if(githubConnected){try{const r=await fetch("/api/auth?action=logout",{method:"POST"});if(!r.ok)throw Error();githubConnected=false;$("githubLogin").hidden=false}catch{status("退出未完成，请检查网络后重试");return}}
+ token="";$("connection").textContent="已退出授权";status("已清除当前授权，训练记录保留在本机")
+};
+async function setupGithubLogin(){
+ try{
+  const hosted=await fetch("./hosting.json",{cache:"no-store"}).then(r=>r.ok?r.json():null);
+  if(!hosted?.githubLogin)return;
+  const button=$("githubLogin");button.hidden=false;
+  const response=await fetch("/api/auth?action=session",{cache:"no-store"});
+  if(!response.ok){$("githubState").textContent="GitHub 登录尚未配置完成，可以先保存到本机";return}
+  const session=await response.json();githubConnected=session.authenticated===true;
+  button.hidden=githubConnected;
+  if(githubConnected){
+   $("githubState").textContent="已通过 GitHub 登录 · "+session.login;
+   $("connection").textContent="GitHub 登录会话已连接";
+   $("submit").textContent="提交今日训练到 GitHub";
+  }
+ }catch{$("githubState").textContent="登录状态暂无法读取，训练记录仍可保存到本机"}
+}
+$("githubLogin").onclick=()=>{saveLocal();if(locked||dirty){status("请先保存本机记录再登录");return}location.assign("/api/auth?action=login")};
+
 $("group").onchange=()=>{if(dirty&&!confirm("切换将清空当前动作记录，继续？")){selectGroup(plan?.group||defaultGroup());return}dirty=false;selectGroup($("group").value);load()};
 let currentDate=$("day").value;
 $("day").onchange=()=>{
@@ -655,7 +688,7 @@ async function submitLocalBatch(){
   const checked=await excludeSubmittedRecords(batch.records),skipped=checked.existing.length?"已跳过 "+checked.existing.length+" 条完全相同的已提交记录。":"";
   if(!checked.records.length){batchSubmitted=true;$("batchStatus").textContent="所选 "+batch.count+" 条记录已在 GitHub，无需重复补交。";appendExistingLinks($("batchStatus"),checked.existing);return}
   if(checked.existing.length)batch=packageLocalRecords(checked.records);
-  if(!token){showBatchDraft(batch.title,batch.body);$("batchStatus").textContent=skipped+"已生成 "+batch.count+" 条记录的合并草稿，尚未提交。"+checked.warning;appendExistingLinks($("batchStatus"),checked.existing);return}
+  if(!token&&!githubConnected){showBatchDraft(batch.title,batch.body);$("batchStatus").textContent=skipped+"已生成 "+batch.count+" 条记录的合并草稿，尚未提交。"+checked.warning;appendExistingLinks($("batchStatus"),checked.existing);return}
   if(!confirm("将公开补交所选 "+batch.count+" 条训练记录，合并为一个 GitHub Issue。仅含日期、动作、已勾选组次和重量。继续？")){$("batchStatus").textContent="已取消，原记录保留。";return}
   $("batchStatus").textContent="正在提交到 GitHub…";
   const issue=await gh("/issues",{method:"POST",body:JSON.stringify({title:batch.title,body:batch.body})});
@@ -706,7 +739,7 @@ $("submit").onclick=async()=>{
   saveLocal();status("正在核对是否已提交…");
   const checked=await excludeSubmittedRecords([rec]);
   if(!checked.records.length){posted=true;status(date+" 的这份记录已在 GitHub，无需重复提交。");appendExistingLinks($("status"),checked.existing);return}
-  if(!token){
+  if(!token&&!githubConnected){
    const url=new URL("https://github.com/99881/personal-fitness/issues/new");url.searchParams.set("title",title);url.searchParams.set("body",body);
    const draft=$("draft");draft.hidden=false;$("draftTitle").value=title;$("draftBody").value=body;
    if(url.href.length>6000)url.searchParams.delete("body");
@@ -761,7 +794,7 @@ $("returnToday").onclick=()=>{selectGroup(defaultGroup());switchView("today");lo
  try{if(performance.getEntriesByType("navigation")[0]?.type==="reload")last=JSON.parse(sessionStorage.getItem(prefix+"last260"))}catch{}
  if(Array.isArray(last)&&last.length===3&&(plans[last[1]]||last[1]==="R")){$("day").value=last[0];selectGroup(last[1],last[2])}
  else if(q.get("date")===specialDate){$("day").value=specialDate;selectGroup(specialGroup)}
-}await load();openVideoDay()})();
+}await load();openVideoDay();setupGithubLogin()})();
 function openVideoDay(){const m=location.hash.match(/^#plan-(D[1-6])$/);if(!m)return;switchView("library");showPlan(m[1]);window.scrollTo(0,0)}
 window.addEventListener("hashchange",openVideoDay);
 
