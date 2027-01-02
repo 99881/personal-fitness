@@ -1,3 +1,8 @@
+# V2.6.2 · 备选动作
+发布 app.js、alternatives.js、index.html、style.css 到 gh-pages 根目录。主计划、快照和日期键不变。仅 D1–D6 的数字动作行启用备选，原始动作数组独立保留。原记录无 substitutions，选用备选时存入按原顺序排列的 ID 数组，未换项为 null，签名取实际动作。目录 ID、名称和字段布局应保持稳定，变更既有定义需保留旧定义并分配新 ID。
+恢复和补交均先按白名单解析，再校验实际动作签名和单位。旧客户端遇到不同签名暂停覆盖。提交字段 name 为实际动作，replaces 为原动作。备选按钮不进入 values。仅有本地测试数据，不在生产环境提交测试打卡。
+验证：node tests/alternatives.mjs 以及下列原有测试。
+
 # V2.6.1 · 负重单位
 沿用原计划键和 values 顺序。全公斤记录与原格式相同，其他记录以 units: 标记签名，weightUnits 按动作排列，自重为 null。旧客户端无法按公斤误读新版非公斤记录。公开记录保留原有次数或秒数的 unit，公斤使用 weightKg，其他负重使用 weightValue 与 weightUnit（lb、level、unknown）。未填重量仍为 weightKg: null。切换单位不换算数字。
 
