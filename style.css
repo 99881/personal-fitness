@@ -108,3 +108,28 @@ summary{cursor:pointer;color:#28604b;min-height:34px;padding:8px 0;font-size:14p
  #calendar .calDay small{font-size:10px}
  .main-nav button{font-size:14px}
 }
+
+/* Shared symbols keep calendar sources readable without color. */
+#calendar [data-source="cloud"]{--marker:"✓";--tone:#146449;--wash:#e1f4ed}
+#calendar [data-source="both"]{--marker:"=";--tone:#245098;--wash:#e4efff}
+#calendar [data-source="pending"]{--marker:"↑";--tone:#90450a;--wash:#fff1d6}
+#calendar [data-source="review"],#calendar [data-source="unknown"]{--marker:"?";--tone:#874072;--wash:#f9eaf6}
+#calendar .calDay[data-source],.calBadge{background:var(--wash);color:var(--tone)}
+#calendar [data-source]::before{content:var(--marker);color:var(--tone);font-weight:800}
+.calDay[data-source]::before{position:absolute;left:3px;top:2px;font-size:11px}
+.calLegend{display:flex;justify-content:space-between;flex-wrap:wrap;font-size:12px;gap:3px}
+.calLegend span,.calBadge{display:inline-flex;align-items:center;gap:3px}
+.calLegend span::before{border-radius:4px;background:var(--wash);width:15px;text-align:center}
+.calBadge{padding:3px 7px;font-size:12px;border-radius:5px;margin:5px 0}
+.calDetail article+article{padding-top:8px}
+.calCopy{margin:12px 0}
+#calendar .calAction{background:var(--green);color:#fff;width:100%;padding:9px;font-size:15px}
+#calendar .calCopy p{font-size:13px;margin:6px 0}
+.calCopy p:empty{display:none}
+.calCopy textarea{width:100%;display:block;resize:vertical}
+@media(max-width:370px){
+ .calLegend{font-size:11px}
+ .calLegend span::before{width:12px}
+ #calendar .calLink{padding:0 4px}
+ .calDay[data-source]::before{font-size:10px;left:2px;top:1px}
+}
