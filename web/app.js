@@ -1,3 +1,4 @@
+import {createCalendar,buildCalendar} from "./calendar.js?v=2.7.0";
 import {optionsFor,resolveChoices} from "./alternatives.js?v=2.6.2";
 import {appendCoach} from "./progression.js?v=2.6.2";
 import {appendVideos,stopVideos} from "./exercise-videos.js?v=2.5.8";
@@ -238,7 +239,7 @@ async function readPlan(p,g){
  const revision=archived2510(g)?2510:Number(g.match(/v(18|19|20|22|23|251|253|254|255|256|257)$/)?.[1])||archive;
  const f=(await bundle(revision))[p];
  if(!f)throw Error("未找到计划");
- return {...f,source:archive?"历史记录计划":g===specialGroup?"2027-01-01 临时居家计划":"V2.6.2 训练安排"};
+ return {...f,source:archive?"历史记录计划":g===specialGroup?"2027-01-01 临时居家计划":"V2.7.0 训练安排"};
 }
 async function readText(p){const f=await gh("/contents/"+p.split("/").map(encodeURIComponent).join("/")+"?ref=main");return {text:decode(f.content),sha:f.sha}}
 function category(e){return make("p",e.role+" · "+e.muscle,"category"+(e.role==="独立核心"||e.optional?" core":""))}
@@ -655,20 +656,31 @@ function submittedRecordKey(record){
   return JSON.stringify([record.date,record.planSha||record.plan,record.exercises.map(e=>[e.name,e.target,e.unit,e.sets.map(s=>[s.side||"",s.index,s.actual,s.weightValue??s.weightKg??null,s.weightValue!=null?s.weightUnit:"kg"]).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:a[1]-b[1])])]);
  }catch{return null}
 }
+function isTrainingIssue(issue){
+ return !issue.pull_request && issue.user?.login==="99881" && issue.title?.startsWith("[训练打卡]");
+}
 function issueTrainingRecords(issue){
- if(issue.pull_request||issue.user?.login!=="99881"||!issue.title?.startsWith("[训练打卡]"))return [];
+ if(!isTrainingIssue(issue))return [];
  const records=[];
  for(const match of (issue.body||"").matchAll(/```json\s*([\s\S]*?)```/g)){try{const data=JSON.parse(match[1]);if(data.kind==="training-log-batch"&&Array.isArray(data.records))records.push(...data.records);else if(data.date&&data.exercises)records.push(data)}catch{}}
  return records;
 }
+async function readTrainingIssues(timeout=15000){
+ const all=[];
+ for(let page=1;;page++){
+  const issues=await gh("/issues?state=all&creator=99881&sort=created&direction=desc&per_page=100&page="+page,{signal:AbortSignal.timeout(timeout)});
+  if(!Array.isArray(issues))throw Error("历史记录响应异常");
+  all.push(...issues.filter(isTrainingIssue));
+  if(issues.length<100)return all;
+ }
+}
 async function excludeSubmittedRecords(records){
  try{
-  const found=new Map();let page=1,issues;
-  do{
-   issues=await gh("/issues?state=all&creator=99881&sort=created&direction=desc&per_page=100&page="+page++,{signal:AbortSignal.timeout(4000)});
-   if(!Array.isArray(issues))throw Error("历史记录响应异常");
-   for(const issue of issues)for(const record of issueTrainingRecords(issue)){const key=submittedRecordKey(record);if(key)found.set(key,issue)}
-  }while(issues.length===100);
+  const found=new Map();
+  for(const issue of await readTrainingIssues(4000))for(const record of issueTrainingRecords(issue)){
+   const key=submittedRecordKey(record);
+   if(key)found.set(key,issue);
+  }
   const pending=[],existing=[];
   for(const record of records){const issue=found.get(submittedRecordKey(record));if(issue)existing.push({record,issue});else pending.push(record)}
   return {records:pending,existing,warning:""};
@@ -741,7 +753,9 @@ async function submitLocalBatch(){
   if(!confirm("将公开补交所选 "+batch.count+" 条训练记录，合并为一个 GitHub Issue。仅含日期、动作、已勾选组次和重量。继续？")){$("batchStatus").textContent="已取消，原记录保留。";return}
   $("batchStatus").textContent="正在提交到 GitHub…";
   const issue=await gh("/issues",{method:"POST",body:JSON.stringify({title:batch.title,body:batch.body})});
-  batchSubmitted=true;const link=make("a","查看 GitHub 原记录");link.href=issue.html_url;link.target="_blank";link.rel="noopener noreferrer";
+  batchSubmitted=true;
+  if(typeof refreshHistory==="function")refreshHistory();
+  const link=make("a","查看 GitHub 原记录");link.href=issue.html_url;link.target="_blank";link.rel="noopener noreferrer";
   $("batchStatus").textContent=skipped+"已补交 "+batch.count+" 条记录至 GitHub Issue #"+issue.number+" ";$("batchStatus").append(link);
  }catch(e){
   $("batchStatus").textContent=e.message+(e.code==="NO_COMPLETED_SETS"?"。请在下面核对、补记或跳过。":"；原本机记录保留。若提交时网络中断，请先检查 GitHub 历史再重试。");
@@ -774,7 +788,31 @@ function listLocal(){
  updateBatchControls();
 }
 $("todayTab").onclick=()=>switchView("today");
-$("historyTab").onclick=async()=>{switchView("history");listLocal();const host=$("historyList");host.replaceChildren(make("p","读取中…"));try{const data=await gh("/issues?state=all&creator=99881&sort=created&direction=desc&per_page=100");host.replaceChildren();for(const i of data.filter(x=>!x.pull_request&&x.user?.login==="99881"&&x.title.startsWith("[训练打卡]"))){const d=make("details"),s=make("summary",i.title+" #"+i.number),p=make("pre",i.body||""),a=make("a","GitHub 原记录");a.href=i.html_url;d.append(s,p,a);host.append(d)}if(!host.children.length)host.append(make("p","暂无手机打卡"))}catch(e){host.replaceChildren(make("p",e.message))}};
+const renderCalendar=createCalendar($("calendar"),make,today,refreshHistory);
+let historyRequest=0;
+function refreshHistory(){
+ const request=++historyRequest,host=$("historyList");
+ return renderCalendar(async()=>{
+  const issues=await readTrainingIssues();
+  const days=buildCalendar(issues,issueTrainingRecords,submittedRecordKey);
+  if(request!==historyRequest)return days;
+  host.replaceChildren();
+  for(const issue of issues){
+   const d=make("details"),s=make("summary",issue.title+" #"+issue.number),a=make("a","GitHub 原记录");
+   a.href=issue.html_url;a.target="_blank";a.rel="noopener noreferrer";
+   d.append(s,make("pre",issue.body||""),a);host.append(d);
+  }
+  if(!issues.length)host.append(make("p","暂无手机打卡"));
+  return days;
+ });
+}
+function showHistory(){
+ switchView("history");
+ listLocal();
+ window.scrollTo(0,0);
+ refreshHistory();
+}
+$("historyTab").onclick=showHistory;
 $("submit").onclick=async()=>{
  if(busy||!plan)return;
  const date=$("day").value;if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){status("请选择日期");return}
@@ -809,7 +847,7 @@ $("copyDraft").onclick=async()=>{try{await navigator.clipboard.writeText($("draf
 
 let planEpoch=0;
 function switchView(view){stopVideos();
- if(view!=="library"&&/^#plan-D[1-6]$/.test(location.hash))window.history.replaceState(null,"",location.pathname+location.search);
+ if((view!=="library"&&/^#plan-D[1-6]$/.test(location.hash))||(view!=="history"&&location.hash==="#calendar"))window.history.replaceState(null,"",location.pathname+location.search);
  for(const [section,tab] of [["today","todayTab"],["library","planTab"],["history","historyTab"]]){$(section).hidden=section!==view;$(tab).className=section===view?"":"secondary";$(tab).setAttribute("aria-selected",String(section===view))}}
 function overviewText(host,md){let table=null;for(const line of md.split("\n")){const v=line.trim();if(!v){table=null;continue}if(v.startsWith("|")){if(/^[| :\-]+$/.test(v))continue;if(!table){table=make("div",null,"overview-table");host.append(table)}const cells=v.split("|").slice(1,-1).map(x=>x.trim());const row=make("div",null,"overview-row");cells.forEach(x=>row.append(make("span",x)));table.append(row)}else{table=null;host.append(make(v.startsWith("#")?"h3":"p",v.replace(/^#+\s*/,"")))}}}
 async function showPlan(group){stopVideos();const seq=++planEpoch,host=$("planContent");host.replaceChildren(make("p","正在读取计划…"));for(const b of document.querySelectorAll("[data-group]"))b.className="secondary";try{const p=group==="overview"?"plans/overview.md":"plans/"+plans[group];const f=await readPlan(p,group);if(seq!==planEpoch)return;host.replaceChildren();const head=make("section",null,"card");head.append(make("h2",f.text.split("\n")[0].replace(/^#\s*/,"")),make("p",f.source));const original=make("a","查看仓库原版计划");original.href="https://github.com/99881/personal-fitness/blob/"+(archived2510(group)?"267da9d2d0744bb1508fe814a7ee43e5d91c6182":archive257(group)?"062c5ea2486dcefca7de261cf77b5767154f4cf9":archive256(group)?"31c0cadc0370715d3ea03e72a95100aac7aec1c7":archive255(group)?"529a19491085b86b3fe1cd15ccb03f7adc43f9a4":archive254(group)?"bfbddbf522781823239ece01c94744647893415f":archive253(group)?"6b7ffedbfef8b24371fe5ec7370d497395679dcc":archive251(group)?"3bc765affab69526eb2fc55658f605359b776688":archive23(group)?"084de627ec28a630f2274f083c11564ae0c5ee7c":archive22(group)?"472c08464791a3722cc2d481e3f3e9fefee05d3c":archive20(group)?"c8a62fc29a48815c6f1ed70d750557cac6d66660":archive19(group)?"5302b8f86ce7a0f4597b6efa1edb15b80888de13":archive18(group)?"0622de7a265351d4c7e7c909eb1411fab9425c91":isArchive(group)?"750960ac4f70ebebd3d5494613a5b664b2a00a72":"main")+"/"+p;original.target="_blank";original.rel="noopener noreferrer";head.append(original);host.append(head);if(group==="overview"){const c=make("section",null,"card");overviewText(c,f.text.split("\n").slice(1).join("\n"));host.append(c);return}const data=parse(f.text,group,true);const top=f.text.split("\n").slice(1).filter(l=>l.trim()&&!l.startsWith("|"));const intro=top.slice(0,top.findIndex(l=>l.startsWith("## 动作图解"))<0?top.length:top.findIndex(l=>l.startsWith("## 动作图解")));if(intro.length){const c=make("section",null,"card");overviewText(c,intro.join("\n"));host.append(c)}if(group==="D6")appendVideos(head,"平路舒适快走");if(group==="D3"){coreStage(host,f.text,"热身",()=>seq===planEpoch);coreFormalHeader(host,data.exercises)}else if(revised255(group)){revisedStage(host,group,"warm");warmup(host,group,()=>seq===planEpoch);revisedStage(host,group,"formal")}else warmup(host,group,()=>seq===planEpoch);for(const [i,e] of data.exercises.entries()){const card=make("section",null,"card");if(e.role)card.append(category(e));card.append(make("h3",String(i+1).padStart(2,"0")+" · "+e.name),make("div",e.target,"target"));appendAlternatives(card,group,e,e);if(gymGroups.includes(group)||group==="D6")appendProgression(card,e);appendTips(card,e,group);card.append(make("p","组间休息："+(group==="B"?"60–120秒":e.rest)));const h=make("div",null,"images");e.images.forEach(u=>image(u,h,seq,()=>seq===planEpoch,e.name));if(weekGroups.includes(group))appendVideos(card,e.name);if(group==="D3"&&h.children.length===1)h.classList.add("wide-image");card.append(h);appendCoreAlternative(card,e.name,()=>seq===planEpoch);const note=f.text.split(/^###\s+\d+\.\s+/m)[i+1]||"";for(const l of note.split("\n")){if(l.startsWith("> "))card.append(make("p",l.slice(2)));const m=l.match(/^\[图片来源\]\((https:\/\/[^)]+)\)$/);if(m){const a=make("a","图片来源");a.href=m[1];a.target="_blank";a.rel="noopener noreferrer";card.append(a)}}host.append(card)}if(group==="D3")coreStage(host,f.text,"拉伸",()=>seq===planEpoch);else if(revised255(group))revisedStage(host,group,"cool");const btn=make("button","在选定日期使用此计划");btn.onclick=()=>{if(dirty&&!confirm("切换训练组会清空当前动作记录，继续？"))return;dirty=false;selectGroup(group);switchView("today");load();window.scrollTo(0,0)};host.append(btn)}catch(e){if(seq===planEpoch)host.replaceChildren(make("p","计划读取失败："+e.message))}}
@@ -846,6 +884,6 @@ $("returnToday").onclick=()=>{selectGroup(defaultGroup());switchView("today");lo
  if(Array.isArray(last)&&last.length===3&&(plans[last[1]]||last[1]==="R")){$("day").value=last[0];selectGroup(last[1],last[2])}
  else if(q.get("date")===specialDate){$("day").value=specialDate;selectGroup(specialGroup)}
 }await load();openVideoDay()})();
-function openVideoDay(){const m=location.hash.match(/^#plan-(D[1-6])$/);if(!m)return;switchView("library");showPlan(m[1]);window.scrollTo(0,0)}
+function openVideoDay(){if(location.hash==="#calendar"){showHistory();return}const m=location.hash.match(/^#plan-(D[1-6])$/);if(!m)return;switchView("library");showPlan(m[1]);window.scrollTo(0,0)}
 window.addEventListener("hashchange",openVideoDay);
 

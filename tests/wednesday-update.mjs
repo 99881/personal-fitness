@@ -84,5 +84,5 @@ assert.equal(demo.catalog[names[3]][0],'ms67sX3YUU0');
 assert.match(demo.directVideos[names[3]][0],/keepitmovingpt\.com/);
 assert.match(demo.cue[names[3]],/双臂上举后保持不动/);
 assert.equal(demo.variants['侧桥'].length,2);
-assert.equal((read('web/index.html').match(/V2\.6\.2/g)||[]).length,2);
+assert.equal((read('web/index.html').match(/V2\.7\.0/g)||[]).length,2);
 console.log('PASS: frozen V2.5.10 six exercises; regular 16 rounds/20 slots; entry 12/16; cable alternative shares sets; exact demos; frozen historical records; other days unchanged');
