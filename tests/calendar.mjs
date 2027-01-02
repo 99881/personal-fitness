@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
-import {monthLayout,buildCalendar,monthStats,setText} from "../web/calendar.js";
+import {monthLayout,buildCalendar,monthStats,setText,pendingItems} from "../web/calendar.js";
 
 const source=fs.readFileSync(new URL("../web/app.js",import.meta.url),"utf8");
 const calls=[];
@@ -54,3 +54,22 @@ for(const [weightUnit,label] of [["lb","lb"],["level","档"],["unknown","单位�
 scope.gh=async()=>({});
 await assert.rejects(api.readTrainingIssues(),/历史记录响应异常/);
 console.log("PASS: pagination, filtering, duplicates, civil dates, rest, bilateral rounds, units, replacements and invalid records");
+
+const synced={record:{...rec,createdAt:"later"}};
+const changed={record:{...rec,exercises:[{name:"推胸",unit:"次",sets:[{index:1,actual:9}]}]}};
+const pending={record:{...rec,date:"2024-02-28"}};
+const another={record:{...extra,date:"2024-02-28"}};
+const nextMonth={record:{...extra,date:"2024-03-04"}};
+const merged=buildCalendar([single],api.issueTrainingRecords,api.submittedRecordKey,
+ [synced,changed,pending,another,pending,nextMonth]);
+assert.deepEqual(merged.get("2024-02-29").map(s=>s.source),["both","review"]);
+assert.equal(merged.get("2024-02-29")[0].issue,10);
+assert.deepEqual(pendingItems(merged,"2024-02-29"),[]);
+assert.deepEqual(pendingItems(merged,"2024-02-28"),[pending,another]);
+assert.deepEqual(pendingItems(merged,"2024-02"),[pending,another]);
+assert.deepEqual(pendingItems(merged,"2024-03"),[nextMonth]);
+assert.deepEqual(monthStats(merged,"2024-02"),{days:2,sessions:3,rounds:5,partial:1});
+const offline=buildCalendar([],api.issueTrainingRecords,api.submittedRecordKey,[pending],false);
+assert.equal(offline.get("2024-02-28")[0].source,"unknown");
+assert.deepEqual(pendingItems(offline,"2024-02"),[]);
+console.log("PASS: local and GitHub merge, same-course differences, per-day/month copy scope and offline status");

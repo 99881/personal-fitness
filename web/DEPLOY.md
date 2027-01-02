@@ -1,3 +1,7 @@
+# V2.7.1 · 本机日历和复制补交
+将 index.html、app.js、calendar.js、style.css 一起发布到 gh-pages 根目录。保留原有键、计划和快照。通过 decodeLocalRecord 读取本机数据，以 submittedRecordKey 合并公开记录。浏览器只在本地生成补交文本，复制不发起写入请求。
+运行 node tests/calendar.mjs 和其他原有测试。用移动端浏览器检查本机与云端重复、同课差异、拒绝剪贴板权限、跨日合并、离线重试和复制前数据变化。
+
 # V2.7.0 · 健身日历
 将 index.html、app.js、calendar.js、style.css 一同发布到 gh-pages 根目录。入口为 #calendar。保留原有计划、快照和记录键。
 日历沿用原提交查重逻辑，按页读取仓库所有者的公开训练打卡 Issue，支持单日和批量 JSON。以记录的 date 为准，按实际组数统计，单侧缺失的组单独显示。打开或刷新日历只读取数据，无需另行提交。接口不可用时可继续使用本机记录。

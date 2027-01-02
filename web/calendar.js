@@ -47,32 +47,52 @@ function summarizeExercise(e){
   replaces:typeof e.replaces==="string"?e.replaces:""};
 }
 
-export function buildCalendar(issues,parseIssue,keyOf){
- const days=new Map(),seen=new Set();
- for(const issue of issues){
-  for(const r of parseIssue(issue)){
-   if(!r || !validDay(r.date)||!Array.isArray(r.exercises))continue;
-   const key=keyOf(r);
-   if(!key||seen.has(key))continue;
-   const exercises=r.exercises.map(summarizeExercise).filter(Boolean);
-   const group=String(r.group||"");
-   if(!exercises.length && !/^D7(?:v\d+)?$/.test(group) && group!=="R")continue;
-   seen.add(key);
-   const totals=exercises.reduce((v,e)=>({rounds:v.rounds+e.rounds,partial:v.partial+e.partial}),{rounds:0,partial:0});
-   const session={...totals,group,plan:typeof r.plan==="string"?r.plan:group,kind:category(group,exercises),
-    exercises,issue:issue.number};
-   if(!days.has(r.date))days.set(r.date,[]);
-   days.get(r.date).push(session);
+export function buildCalendar(issues,parseIssue,keyOf,local=[],verified=true){
+ const days=new Map(),seen=new Map();
+ function add(r,issue,item){
+  if(!r||!validDay(r.date)||!Array.isArray(r.exercises))return;
+  const key=keyOf(r);
+  if(!key)return;
+  if(seen.has(key)){
+   const existing=seen.get(key);
+   if(item&&existing.source==="cloud")existing.source="both";
+   return;
   }
+  const exercises=r.exercises.map(summarizeExercise).filter(Boolean);
+  const group=String(r.group||"");
+  if(!exercises.length && !/^D7(?:v\d+)?$/.test(group) && group!=="R")return;
+  const totals=exercises.reduce((v,e)=>({rounds:v.rounds+e.rounds,partial:v.partial+e.partial}),{rounds:0,partial:0});
+  const sessions=days.get(r.date)||[];
+  const samePlan=item&&sessions.some(s=>!s.local&&
+   (s.group===group||(r.planSha&&r.planSha===s.planSha)));
+  const source=!item?"cloud":samePlan?"review":verified?"pending":"unknown";
+  const session={...totals,group,plan:typeof r.plan==="string"?r.plan:group,kind:category(group,exercises),
+   exercises,issue,planSha:r.planSha,source,local:item};
+  seen.set(key,session);
+  sessions.push(session);
+  days.set(r.date,sessions);
  }
+ // Cloud comes first so a matching local record never obscures the original link.
+ for(const issue of issues)for(const r of parseIssue(issue))add(r,issue.number,null);
+ for(const item of local)add(item.record,null,item);
  return days;
+}
+
+export function pendingItems(days,period){
+ return [...days].filter(([date])=>date===period||date.slice(0,7)===period)
+  .flatMap(([,sessions])=>sessions.filter(r=>r.source==="pending").map(r=>r.local));
+}
+
+const sourceNames={cloud:"已提交",both:"本机已同步",pending:"本机待提交",review:"本机有差异",unknown:"本机待联网核对"};
+function daySource(sessions){
+ return ["review","unknown","pending","both","cloud"].find(source=>sessions.some(r=>r.source===source));
 }
 
 export function monthStats(days,month){
  const summary={days:0,sessions:0,rounds:0,partial:0};
  for(const [date,records] of days){
   if(date.slice(0,7)!==month)continue;
-  const active=records.filter(r=>r.exercises.length);
+  const active=records.filter(r=>r.exercises.length&&r.source!=="review");
   if(active.length)summary.days++;
   summary.sessions+=active.length;
   for(const r of active){summary.rounds+=r.rounds;summary.partial+=r.partial}
@@ -94,21 +114,48 @@ function exerciseText(e){
  return texts.join("，");
 }
 
-export function createCalendar(host,make,today,onRefresh){
- let data=new Map(),selected="",latest="",loaded=false,generation=0;
+export function createCalendar(host,make,today,onRefresh,copyText){
+ let data=new Map(),verified=false,selected="",latest="",loaded=false,generation=0;
  const header=make("div",null,"calHeader");
  const button=(text,label,action,cls="calLink")=>{
   const el=make("button",text,cls);
   el.type="button";el.setAttribute("aria-label",label);el.onclick=action;
   return el;
  };
- const sync=button("刷新","刷新已提交的训练记录",onRefresh);
+ const sync=button("刷新","刷新本机与云端记录",onRefresh);
  header.append(make("h2","健身日历"),sync);
  const message=make("p",null,"calStatus");
  message.setAttribute("role","status");
  const body=make("div");
  host.replaceChildren(header,message,body);
 
+ function copyControl(label,items,review=false){
+  const box=make("div",null,"calCopy");
+  const feedback=make("p");
+  feedback.setAttribute("role","status");
+  const action=button(label,label,async()=>{
+   if(sync.disabled){feedback.textContent="正在同步，请稍后再试。";return}
+   let text;
+   try{text=copyText(items,review)}catch(e){
+    feedback.textContent=e.message==="记录过长"?"记录较长，请按天复制。":"本机记录已变化或无法读取，请先刷新。";
+    return;
+   }
+   action.disabled=true;
+   box.replaceChildren(action,feedback);
+   try{
+    await navigator.clipboard.writeText(text);
+    feedback.textContent=review?"已复制，请粘贴给助手核对差异。":"已复制 "+items.length+" 条。请发给助手补交，提交成功后点刷新。";
+   }catch{
+    const field=make("textarea");
+    field.value=text;field.readOnly=true;field.rows=4;
+    field.setAttribute("aria-label","手动复制训练记录");
+    box.append(field);field.focus();field.select();
+    feedback.textContent="浏览器未允许自动复制，请长按选中的文字复制，再发给助手。";
+   }finally{action.disabled=false}
+  },"calAction");
+  box.append(action,feedback);
+  return box;
+ }
  function render(){
   const month=selected.slice(0,7), info=monthLayout(month), stats=monthStats(data,month);
   const now=today();
@@ -130,6 +177,10 @@ export function createCalendar(host,make,today,onRefresh){
    metric.append(make("strong",value),make("span",label));
    metrics.append(metric);
   }
+  const legend=make("div",null,"calLegend");
+  for(const [source,label] of [["cloud","已提交"],["both","本机已同步"],["pending","本机待交"],["review","待核对"]]){
+   const tag=make("span",label);tag.dataset.source=source;legend.append(tag);
+  }
   const grid=make("div",null,"calGrid");
   grid.setAttribute("role","group");grid.setAttribute("aria-label","选择日期");
   week.forEach(d=>grid.append(make("span",d,"weekday")));
@@ -138,12 +189,13 @@ export function createCalendar(host,make,today,onRefresh){
    const date=month+"-"+pad(i), sessions=data.get(date)||[];
    const types=new Set(sessions.map(r=>r.kind)),kind=types.size>1?"mixed":sessions[0]?.kind;
    const tag=kind?categories[kind]:"";
-   const cell=button(null,date+" "+(tag||"无已提交记录"),()=>{
+   const source=daySource(sessions);
+   const cell=button(null,date+" "+(tag?tag+" "+sourceNames[source]:"暂无记录"),()=>{
     go(date);
     body.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
    },"calDay");
    cell.dataset.date=date;
-   if(kind)cell.dataset.kind=kind;
+   if(kind){cell.dataset.kind=kind;cell.dataset.source=source}
    cell.setAttribute("aria-pressed",String(date===selected));
    if(date===now)cell.setAttribute("aria-current","date");
    cell.append(make("span",i),make("small",tag));
@@ -151,13 +203,17 @@ export function createCalendar(host,make,today,onRefresh){
   }
   const tools=make("div",null,"calTools");
   tools.append(button("今天","跳到今天",()=>go(today())));
+  const outstanding=[...data].filter(([,records])=>records.some(r=>r.source==="pending")).map(([d])=>d).sort();
+  if(outstanding.length)tools.append(button("找待交","跳到下一个待交日期",()=>go(outstanding.find(d=>d>selected)||outstanding[0])));
   if(latest)tools.append(button("最近打卡","跳到最近一次打卡",()=>go(latest)));
   const detail=make("section",null,"calDetail");
   detail.setAttribute("aria-live","polite");
   const date=new Date(selected);
   detail.append(make("h3",(date.getUTCMonth()+1)+"月"+date.getUTCDate()+"日 · 周"+week[(date.getUTCDay()+6)%7]));
   const sessions=data.get(selected)||[];
-  if(!sessions.length)detail.append(make("p","当天暂无已提交记录。"));
+  if(!sessions.length)detail.append(make("p",verified?"当天暂无训练记录。":"当天暂无可显示记录，云端尚未核对。"));
+  const pending=pendingItems(data,selected);
+  if(pending.length)detail.append(copyControl("复制当天待交记录给助手（"+pending.length+" 条）",pending));
   for(const r of sessions){
    const article=make("article");
    const title=make("div",null,"calTitle");
@@ -168,7 +224,14 @@ export function createCalendar(host,make,today,onRefresh){
     link.target="_blank";link.rel="noopener noreferrer";
     title.append(link);
    }
-   article.append(title);
+   const badge=make("small",sourceNames[r.source],"calBadge");
+   badge.dataset.source=r.source;
+   article.append(badge,title);
+   if(r.source==="review"){
+    article.append(make("p","与已提交的同课记录不同，统计以云端为准。请核对后再决定是否补交。"));
+    article.append(copyControl("复制本机记录给助手核对",[r.local],true));
+   }
+   if(r.source==="unknown")article.append(make("p","暂时无法确认是否已提交，联网刷新后可复制补交。"));
    if(r.exercises.length)article.append(make("p",r.exercises.length+" 个动作 · "+r.rounds+" 组"+(r.partial?" · 另有 "+r.partial+" 组仅记录单侧":"")));
    for(const e of r.exercises){
     const row=make("div",null,"calExercise");
@@ -178,8 +241,11 @@ export function createCalendar(host,make,today,onRefresh){
    }
    detail.append(article);
   }
-  const hint=make("p","按实际训练日期统计。左右齐全算一组，已做的可选组也计入。仅保存在本机的记录不计入。","calHint");
-  body.replaceChildren(nav,metrics,grid,tools,detail,hint);
+  const hint=make("p","仅统计已勾选的组，左右齐全算一组。复制不含身体反馈、感受或备注。复制后请发给助手，成功提交后再刷新。","calHint");
+  body.replaceChildren(nav,metrics,legend,grid,tools,detail);
+  const monthItems=pendingItems(data,month);
+  if(monthItems.length>pending.length)body.append(copyControl("复制本月全部待交记录（"+monthItems.length+" 条）",monthItems));
+  body.append(hint);
  }
  return async function refresh(loadDays){
   const request=++generation;
@@ -187,13 +253,14 @@ export function createCalendar(host,make,today,onRefresh){
   try{
    const fresh=await loadDays();
    if(request!==generation)return;
-   data=fresh;
+   data=fresh.days;verified=fresh.verified;
    const dates=[...data.keys()].sort();
    const recent=dates.at(-1)||"";
    if(!loaded || (recent && recent>latest))selected=recent||today();
    loaded=true;latest=recent;
    render();
-   message.textContent=dates.length?"已同步 GitHub · 共 "+dates.length+" 个有记录的日期":"尚无已提交的训练记录。";
+   const count=[...data.values()].flat().filter(r=>r.source==="pending").length;
+   message.textContent=(verified?"已核对 GitHub · "+dates.length+" 天有记录 · "+count+" 条待交。":"未连上 GitHub，显示本机和上次读取的记录，提交状态待核对。")+fresh.notice;
   }catch{
    if(request!==generation)return;
    message.textContent=loaded?"刷新失败，保留上次结果。请稍后再试。":"未能读取 GitHub，请稍后刷新。本机记录仍可查看。";

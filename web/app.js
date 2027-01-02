@@ -1,4 +1,4 @@
-import {createCalendar,buildCalendar} from "./calendar.js?v=2.7.0";
+import {createCalendar,buildCalendar} from "./calendar.js?v=2.7.1";
 import {optionsFor,resolveChoices} from "./alternatives.js?v=2.6.2";
 import {appendCoach} from "./progression.js?v=2.6.2";
 import {appendVideos,stopVideos} from "./exercise-videos.js?v=2.5.8";
@@ -239,7 +239,7 @@ async function readPlan(p,g){
  const revision=archived2510(g)?2510:Number(g.match(/v(18|19|20|22|23|251|253|254|255|256|257)$/)?.[1])||archive;
  const f=(await bundle(revision))[p];
  if(!f)throw Error("未找到计划");
- return {...f,source:archive?"历史记录计划":g===specialGroup?"2027-01-01 临时居家计划":"V2.7.0 训练安排"};
+ return {...f,source:archive?"历史记录计划":g===specialGroup?"2027-01-01 临时居家计划":"V2.7.1 训练安排"};
 }
 async function readText(p){const f=await gh("/contents/"+p.split("/").map(encodeURIComponent).join("/")+"?ref=main");return {text:decode(f.content),sha:f.sha}}
 function category(e){return make("p",e.role+" · "+e.muscle,"category"+(e.role==="独立核心"||e.optional?" core":""))}
@@ -788,14 +788,48 @@ function listLocal(){
  updateBatchControls();
 }
 $("todayTab").onclick=()=>switchView("today");
-const renderCalendar=createCalendar($("calendar"),make,today,refreshHistory);
+// Only the validated submission payload is passed to the calendar. Raw local
+// entries (including private feedback) are retained inside the stale check.
+async function calendarLocals(){
+ let keys;
+ try{keys=Object.keys(localStorage).filter(k=>k.startsWith(prefix)&&k.split(":").length===5)}
+ catch{return {items:[],notice:"无法读取本机存储。"}}
+ let skipped=0,unchecked=0;
+ const items=await Promise.all(keys.map(async key=>{
+  try{
+   const raw=localStorage.getItem(key);
+   const record=await decodeLocalRecord(key);
+   return {record,isCurrent:()=>localStorage.getItem(key)===raw};
+  }catch(e){
+   if(e.code==="NO_COMPLETED_SETS")unchecked++;
+   else skipped++;
+   return null;
+  }
+ }));
+ const notice=(unchecked?unchecked+" 条本机记录未勾选完成组，未计入。":"")+
+  (skipped?skipped+" 条本机记录无法解析，请在下方核对。":"");
+ return {items:items.filter(Boolean),notice};
+}
+function calendarCopyText(items,review){
+ if(!items.length||items.some(item=>!item.isCurrent()))throw Error("记录已变更");
+ const batch=packageLocalRecords(items.map(item=>item.record));
+ if(batch.body.length>65000)throw Error("记录过长");
+ if(review)return "请在 https://github.com/99881/personal-fitness 核对以下本机记录与已提交记录的差异，先不要重复提交或修改原记录。\n\n"+batch.body;
+ return assistantSubmissionText(batch.body);
+}
+const renderCalendar=createCalendar($("calendar"),make,today,refreshHistory,calendarCopyText);
+let lastCalendarIssues=[];
 let historyRequest=0;
 function refreshHistory(){
  const request=++historyRequest,host=$("historyList");
  return renderCalendar(async()=>{
-  const issues=await readTrainingIssues();
-  const days=buildCalendar(issues,issueTrainingRecords,submittedRecordKey);
-  if(request!==historyRequest)return days;
+  const [local,remote]=await Promise.all([calendarLocals(),readTrainingIssues().catch(()=>null)]);
+  if(request!==historyRequest)return;
+  if(remote)lastCalendarIssues=remote;
+  const issues=lastCalendarIssues;
+  const days=buildCalendar(issues,issueTrainingRecords,submittedRecordKey,local.items,!!remote);
+  const result={days,verified:!!remote,notice:local.notice};
+  if(!remote)return result;
   host.replaceChildren();
   for(const issue of issues){
    const d=make("details"),s=make("summary",issue.title+" #"+issue.number),a=make("a","GitHub 原记录");
@@ -803,7 +837,7 @@ function refreshHistory(){
    d.append(s,make("pre",issue.body||""),a);host.append(d);
   }
   if(!issues.length)host.append(make("p","暂无手机打卡"));
-  return days;
+  return result;
  });
 }
 function showHistory(){
