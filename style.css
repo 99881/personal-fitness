@@ -47,3 +47,13 @@ summary{cursor:pointer;color:#28604b;min-height:34px;padding:8px 0;font-size:14p
 .weightPicker{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 4px;color:var(--ink);font-size:14px}
 .weightPicker select.weightUnit{width:60%;max-width:185px;min-height:44px;margin:0}
 .weightHint{display:block;font-size:12px;color:var(--mute);margin-bottom:5px}
+
+.exercise { scroll-margin-top: 74px }
+.alternatives { background: #f2f8f5; color: #1c473c; border: 1px solid #c8dfd5; border-radius: 12px; margin: 12px 0; padding: 0 12px }
+.alternatives summary { padding: 12px 0; line-height: 1.5; cursor: pointer; font-weight: 650 }
+.alternatives section { padding: 12px 0; border-top: 1px solid #c8dfd5 }
+.alternatives p { margin: 0 0 10px; line-height: 1.55; font-size: 14px }
+.alternatives strong { display: block; margin-bottom: 6px }
+.alternatives button { width: 100%; min-height: 44px; white-space: normal; margin: 0 0 6px }
+.alternatives .swapError { color: #912d17; font-weight: 600 }
+.alternatives .swapError:empty { display: none }
